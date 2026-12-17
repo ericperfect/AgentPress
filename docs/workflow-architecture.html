@@ -1,0 +1,407 @@
+<!-- size: 1600x920 -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>MirrorPress Architecture</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1600px;
+    height: 920px;
+    overflow: hidden;
+    background: #070b11;
+    color: #eef4fa;
+    font-family: "Noto Sans SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .canvas {
+    position: relative;
+    width: 1600px;
+    height: 920px;
+    padding: 46px 56px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background:
+      radial-gradient(circle at 14% 16%, rgba(34, 211, 238, 0.14) 0%, transparent 45%),
+      radial-gradient(circle at 88% 82%, rgba(0, 240, 181, 0.11) 0%, transparent 45%),
+      linear-gradient(155deg, #0d1624 0%, #070b11 65%, #05080d 100%);
+  }
+  .canvas::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(148, 163, 184, 0.13) 1px, transparent 1px);
+    background-size: 28px 28px;
+    pointer-events: none;
+  }
+  .frame {
+    position: absolute;
+    inset: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.075);
+    border-radius: 22px;
+    pointer-events: none;
+  }
+  .header {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .title-block .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: "Cascadia Mono", Consolas, monospace;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #22d3ee;
+    margin-bottom: 8px;
+  }
+  .kicker-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #00f0b5;
+    box-shadow: 0 0 10px #00f0b5;
+  }
+  .title-block h1 {
+    font-size: 34px;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+  }
+  .title-block h1 span {
+    background: linear-gradient(95deg, #22d3ee 0%, #00f0b5 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .header-meta {
+    text-align: right;
+    font-family: "Cascadia Mono", Consolas, "Noto Sans SC", monospace;
+    font-size: 14px;
+    color: #8b949e;
+    line-height: 1.6;
+  }
+  .header-meta strong { color: #e6edf3; }
+
+  .pipeline {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1fr 34px 1fr 34px 1fr 34px 1fr;
+    align-items: stretch;
+    gap: 0;
+    margin: 22px 0 20px;
+    flex: 1;
+  }
+  .arrow-col {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #22d3ee;
+    font-size: 24px;
+    font-weight: 800;
+    opacity: 0.78;
+  }
+  .stage {
+    background: rgba(15, 24, 38, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.085);
+    border-radius: 18px;
+    padding: 22px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
+  }
+  .stage.highlight {
+    border-color: rgba(34, 211, 238, 0.34);
+    background: linear-gradient(170deg, rgba(16, 33, 50, 0.94) 0%, rgba(12, 20, 32, 0.94) 100%);
+  }
+  .stage-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  }
+  .stage-num {
+    font-family: "Cascadia Mono", Consolas, monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: #22d3ee;
+    background: rgba(34, 211, 238, 0.12);
+    border: 1px solid rgba(34, 211, 238, 0.3);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .stage-tag {
+    font-family: "Cascadia Mono", Consolas, monospace;
+    font-size: 12px;
+    color: #7f8fa6;
+  }
+  .stage-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.3;
+  }
+  .stage-sub {
+    font-size: 13.5px;
+    color: #93a3b8;
+    line-height: 1.5;
+    margin-top: -6px;
+  }
+  .node-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    flex: 1;
+    justify-content: center;
+  }
+  .node {
+    background: rgba(8, 13, 21, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.075);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .node.cyan { border-left: 3px solid #22d3ee; }
+  .node.mint { border-left: 3px solid #00f0b5; }
+  .node.amber { border-left: 3px solid #ff7a45; }
+  .node-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #f1f5f9;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .node-title code {
+    font-family: "Cascadia Mono", Consolas, monospace;
+    font-size: 12.5px;
+    color: #67e8f9;
+    font-weight: 600;
+  }
+  .node-desc {
+    font-size: 13px;
+    color: #9fb0c4;
+    line-height: 1.48;
+  }
+
+  .guardbar {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    padding: 16px 20px;
+    border-radius: 16px;
+    background: rgba(11, 24, 34, 0.9);
+    border: 1px solid rgba(0, 240, 181, 0.28);
+  }
+  .guard-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .guard-check {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: rgba(0, 240, 181, 0.14);
+    color: #00f0b5;
+    font-family: "Cascadia Mono", monospace;
+    font-size: 13px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+  }
+  .guard-text strong {
+    display: block;
+    font-size: 14px;
+    color: #eef4fa;
+    margin-bottom: 2px;
+  }
+  .guard-text span {
+    font-size: 12.5px;
+    color: #8ea0b8;
+  }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="frame"></div>
+
+  <header class="header">
+    <div class="title-block">
+      <div class="kicker"><span class="kicker-dot"></span>MIRRORPRESS · AI CONTENT AUTOMATION PIPELINE</div>
+      <h1>一份源稿，<span>95% 自动化</span>直达多平台草稿箱</h1>
+    </div>
+    <div class="header-meta">
+      <strong>AGENTS.md + Agent Skill + 纯标准库脚本 + WechatSync v2</strong><br/>
+      零 Playwright 依赖 · 本地 Cookie 不出境 · 人工终审铁律
+    </div>
+  </header>
+
+  <main class="pipeline">
+    <!-- Stage 1 -->
+    <section class="stage">
+      <div class="stage-head">
+        <span class="stage-num">STEP 01</span>
+        <span class="stage-tag">SOURCE &amp; CONFIG</span>
+      </div>
+      <div class="stage-title">唯一源稿与规则底座</div>
+      <div class="stage-sub">改稿只改一份，换品牌只改一个 JSON</div>
+      <div class="node-list">
+        <div class="node cyan">
+          <div class="node-title">唯一内容真源 <code>source.md</code></div>
+          <div class="node-desc">按题材 --type tech / opensource / essay 一键建骨架</div>
+        </div>
+        <div class="node cyan">
+          <div class="node-title">常驻写作宪法 <code>AGENTS.md</code></div>
+          <div class="node-desc">锁定品牌人设、文风红线、隐私切割与各端字数规则</div>
+        </div>
+        <div class="node mint">
+          <div class="node-title">按需执行技能 <code>SKILL.md</code></div>
+          <div class="node-desc">渐进式披露 6 步 SOP，Cursor / Claude / Antigravity 通用</div>
+        </div>
+        <div class="node">
+          <div class="node-title">配置驱动品牌 <code>brand.json</code></div>
+          <div class="node-desc">集中管理名称、标语、头像、专栏与回复词</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="arrow-col">→</div>
+
+    <!-- Stage 2 -->
+    <section class="stage">
+      <div class="stage-head">
+        <span class="stage-num">STEP 02</span>
+        <span class="stage-tag">AI ADAPTATION</span>
+      </div>
+      <div class="stage-title">AI 一鱼三吃智能派生</div>
+      <div class="stage-sub">按平台语境与风控规则自动差异化改写</div>
+      <div class="node-list">
+        <div class="node cyan">
+          <div class="node-title">微信公众号 <code>wechat.md</code></div>
+          <div class="node-desc">1500–2300 字讲透，外链转纯文本 + 后台关键词引导</div>
+        </div>
+        <div class="node cyan">
+          <div class="node-title">知乎专栏+问答 <code>zhihu.md</code></div>
+          <div class="node-desc">保留可点 GitHub 链接，强化方案对比；随笔自动跳过</div>
+        </div>
+        <div class="node amber">
+          <div class="node-title">小红书卡片包 <code>xhs/</code></div>
+          <div class="node-desc">≤20 字标题 + 零网址零禁词文案 + 5 种暗黑版式 JSON</div>
+        </div>
+        <div class="node mint">
+          <div class="node-title">开源周刊顺手包 <code>extra</code></div>
+          <div class="node-desc">自动生成阮一峰周刊与 HelloGitHub 自荐稿</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="arrow-col">→</div>
+
+    <!-- Stage 3 -->
+    <section class="stage highlight">
+      <div class="stage-head">
+        <span class="stage-num">STEP 03</span>
+        <span class="stage-tag">ZERO-DEP ENGINE</span>
+      </div>
+      <div class="stage-title">零依赖出图 + 红线质检</div>
+      <div class="stage-sub">纯 Python 标准库调本机 Chrome 无头渲染</div>
+      <div class="node-list">
+        <div class="node mint">
+          <div class="node-title">自动架构图 <code>assets/*.html</code></div>
+          <div class="node-desc">扫描目录内 HTML 架构图源码，自动渲染高清同名 PNG</div>
+        </div>
+        <div class="node cyan">
+          <div class="node-title">双封面 + 3:4 卡片 <code>render</code></div>
+          <div class="node-desc">10 秒生成 2.35:1 / 16:9 封面 + 全套 1080×1440 卡片</div>
+        </div>
+        <div class="node amber">
+          <div class="node-title">隐私与合规拦截 <code>check</code></div>
+          <div class="node-desc">拦截小红书禁词、公众号外链与私有词表</div>
+        </div>
+        <div class="node">
+          <div class="node-title">一站式验收台 <code>preview.html</code></div>
+          <div class="node-desc">全图画廊 + 摘要/话题/纯净小红书正文复制</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="arrow-col">→</div>
+
+    <!-- Stage 4 -->
+    <section class="stage">
+      <div class="stage-head">
+        <span class="stage-num">STEP 04</span>
+        <span class="stage-tag">DRAFT-ONLY SYNC</span>
+      </div>
+      <div class="stage-title">安全推草稿 + 15 秒终审</div>
+      <div class="stage-sub">复用本地浏览器登录态，绝不自动公开发布</div>
+      <div class="node-list">
+        <div class="node mint">
+          <div class="node-title">推送前自动体检 <code>doctor</code></div>
+          <div class="node-desc">先检扩展与 Cookie，过期给直达登录页</div>
+        </div>
+        <div class="node cyan">
+          <div class="node-title">公众号专属内联 <code>weixin</code></div>
+          <div class="node-desc">自动编译暗黑代码块与青色表头 HTML + 上传封面插图</div>
+        </div>
+        <div class="node cyan">
+          <div class="node-title">知乎草稿直达 <code>zhihu</code></div>
+          <div class="node-desc">正文与插图入草稿箱，附封面路径与话题</div>
+        </div>
+        <div class="node amber">
+          <div class="node-title">小红书原生图文 <code>image</code></div>
+          <div class="node-desc">避开长文白框，--open-xhs 一键开目录/网页</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="guardbar">
+    <div class="guard-item">
+      <div class="guard-check">✓</div>
+      <div class="guard-text">
+        <strong>零外部 Python 依赖</strong>
+        <span>纯 Python 3.11+ 标准库 + 本机 Chrome</span>
+      </div>
+    </div>
+    <div class="guard-item">
+      <div class="guard-check">✓</div>
+      <div class="guard-text">
+        <strong>账号 Cookie 永不出本机</strong>
+        <span>WechatSync 本地 WebSocket 桥接复用登录态</span>
+      </div>
+    </div>
+    <div class="guard-item">
+      <div class="guard-check">✓</div>
+      <div class="guard-text">
+        <strong>隐私与公司身份硬隔离</strong>
+        <span>.env 与 .privacy-blocklist.txt 永不入 Git</span>
+      </div>
+    </div>
+    <div class="guard-item">
+      <div class="guard-check">✓</div>
+      <div class="guard-text">
+        <strong>人工终审铁律</strong>
+        <span>只推草稿箱与安全演练，最终发布由人点发</span>
+      </div>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

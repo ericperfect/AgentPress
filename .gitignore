@@ -1,0 +1,15 @@
+# Secrets & local privacy rules (NEVER commit)
+.env
+.env.*
+!.env.example
+.privacy-blocklist.txt
+cookies.json
+*.cookie
+
+# Temporary & local preview artifacts
+posts/*/preview.html
+posts/*/.tmp-*
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

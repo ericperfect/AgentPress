@@ -1,0 +1,11 @@
+{
+  "brand_name": "MirrorPress",
+  "author": "YourName",
+  "tagline": "AI 驱动的多平台技术创作工作台：一份源稿，全自动排版出图并同步三端草稿箱。",
+  "short_sub": "AI 技术 · 独立开发 · 多平台工作流",
+  "kicker_default": "MIRRORPRESS · AI WORKFLOW",
+  "avatar": "templates/brand/avatar.svg",
+  "github_home": "https://github.com/yourname",
+  "wechat_default_keyword": "GitHub",
+  "zhihu_column": "你的知乎专栏名"
+}

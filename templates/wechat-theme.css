@@ -1,0 +1,197 @@
+/* ==========================================================================
+   MirrorPress 微信公众号暗黑科技风排版主题（适配 doocs/md 自定义 CSS）
+   使用方式：打开 https://md.doocs.org/ -> 样式 -> 自定义 CSS -> 全选粘贴保存
+   设计原则：洁净浅底（兼容微信自动夜间反色）+ 冰青科技强调色 + 暗黑代码块
+   ========================================================================== */
+
+:root {
+  --mirror-accent: #0891b2;
+  --mirror-accent-bright: #06b6d4;
+  --mirror-accent-soft: rgba(8, 145, 178, 0.08);
+  --mirror-text: #1f2937;
+  --mirror-muted: #64748b;
+  --mirror-border: #e2e8f0;
+  --mirror-code-bg: #0d1520;
+}
+
+/* 正文容器 */
+#output {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--mirror-text);
+  letter-spacing: 0.03em;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+/* 一级标题 */
+h1 {
+  font-size: 21px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 28px 0 16px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--mirror-accent);
+  line-height: 1.4;
+}
+
+/* 二级标题：左侧冰青科技竖条 */
+h2 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 30px 0 14px;
+  padding: 4px 0 4px 12px;
+  border-left: 4px solid var(--mirror-accent);
+  background: linear-gradient(90deg, var(--mirror-accent-soft) 0%, transparent 85%);
+  border-radius: 0 6px 6px 0;
+  line-height: 1.45;
+}
+
+/* 三级标题 */
+h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0e7490;
+  margin: 22px 0 10px;
+  line-height: 1.45;
+}
+
+/* 段落与强调 */
+p {
+  margin: 0 0 14px;
+}
+
+strong {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+em {
+  color: var(--mirror-muted);
+}
+
+/* 引用块：克制极客侧栏 */
+blockquote {
+  margin: 18px 0;
+  padding: 12px 16px;
+  border-left: 3px solid var(--mirror-accent-bright);
+  background-color: #f8fafc;
+  color: #334155;
+  border-radius: 0 8px 8px 0;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* 列表 */
+ul, ol {
+  margin: 10px 0 16px;
+  padding-left: 22px;
+}
+
+li {
+  margin: 6px 0;
+  line-height: 1.8;
+}
+
+/* 行内代码 */
+p code, li code, td code {
+  font-family: "Cascadia Mono", "JetBrains Mono", Consolas, monospace;
+  font-size: 13px;
+  color: #0e7490;
+  background-color: #ecfeff;
+  border: 1px solid #cffafe;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+/* 代码块：暗黑终端质感 */
+pre {
+  margin: 18px 0;
+  padding: 14px 16px;
+  background-color: var(--mirror-code-bg);
+  color: #e6edf3;
+  border-radius: 10px;
+  overflow-x: auto;
+  line-height: 1.6;
+  font-size: 13px;
+  box-shadow: 0 6px 20px rgba(13, 21, 32, 0.14);
+}
+
+pre code {
+  font-family: "Cascadia Mono", "JetBrains Mono", Consolas, monospace;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: inherit;
+}
+
+/* 对比表格：高信息密度科技表 */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 18px 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+thead th {
+  background-color: #0f172a;
+  color: #f8fafc;
+  font-weight: 600;
+  text-align: left;
+  padding: 10px 12px;
+  border: 1px solid #1e293b;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+thead th strong {
+  color: #22d3ee;
+  font-weight: 700;
+}
+
+tbody td {
+  padding: 9px 12px;
+  border: 1px solid var(--mirror-border);
+  vertical-align: top;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+thead th:first-child, tbody td:first-child {
+  white-space: nowrap;
+}
+
+tbody tr:nth-child(even) {
+  background-color: #f8fafc;
+}
+
+/* 图片与图注 */
+img {
+  display: block;
+  max-width: 100%;
+  margin: 18px auto;
+  border-radius: 10px;
+  box-shadow: 0 6px 22px rgba(15, 23, 42, 0.12);
+}
+
+/* 分隔线 */
+hr {
+  border: none;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #cbd5e1, transparent);
+  margin: 26px 0;
+}
+
+/* 链接（公众号正文仅做视觉强调，外链请转文末纯文本） */
+a {
+  color: var(--mirror-accent);
+  text-decoration: none;
+  border-bottom: 1px dashed var(--mirror-accent-bright);
+}

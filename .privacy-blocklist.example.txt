@@ -1,0 +1,8 @@
+# Copy this file to .privacy-blocklist.txt (gitignored).
+# Put one sensitive keyword per line (real name, employer name, internal domains, private project names).
+# scripts/check_post.py automatically scans all post files and aborts publishing if any term matches.
+#
+# Example:
+# MyRealName
+# MyEmployerCorp
+# internal.company.local

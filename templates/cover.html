@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>{{BRAND_NAME}} · 封面图</title>
+<style>
+  :root {
+    --w: {{WIDTH}}px;
+    --h: {{HEIGHT}}px;
+    --cyan: #22d3ee;
+    --mint: #00f0b5;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: var(--w);
+    height: var(--h);
+    overflow: hidden;
+    background: #070b11;
+    color: #f1f5f9;
+    font-family: "Noto Sans SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .cover {
+    position: relative;
+    width: var(--w);
+    height: var(--h);
+    padding: {{PADDING}};
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 48px;
+    background:
+      radial-gradient(circle at 78% 50%, rgba(34, 211, 238, 0.20) 0%, rgba(34, 211, 238, 0.04) 36%, transparent 66%),
+      radial-gradient(circle at 18% 18%, rgba(0, 240, 181, 0.10) 0%, transparent 48%),
+      linear-gradient(125deg, #0d1624 0%, #080d14 60%, #06090f 100%);
+    overflow: hidden;
+  }
+
+  .cover::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: radial-gradient(circle at 60% 50%, rgba(0,0,0,0.65), rgba(0,0,0,0.12));
+    pointer-events: none;
+  }
+
+  .frame {
+    position: absolute;
+    inset: 22px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 22px;
+    pointer-events: none;
+  }
+
+  .rings {
+    position: absolute;
+    right: -80px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 680px;
+    height: 680px;
+    border-radius: 50%;
+    border: 1px solid rgba(34, 211, 238, 0.18);
+    box-shadow:
+      inset 0 0 0 46px rgba(34, 211, 238, 0.025),
+      0 0 80px rgba(34, 211, 238, 0.08);
+    pointer-events: none;
+  }
+
+  .rings::after {
+    content: "";
+    position: absolute;
+    inset: 58px;
+    border-radius: 50%;
+    border: 1px dashed rgba(34, 211, 238, 0.22);
+  }
+
+  .left {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: {{TEXT_MAX_W}};
+  }
+
+  .badge {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 20px;
+    border-radius: 999px;
+    background: rgba(34, 211, 238, 0.12);
+    border: 1px solid rgba(34, 211, 238, 0.35);
+    font-family: "Cascadia Mono", Consolas, "Noto Sans SC", monospace;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--cyan);
+    letter-spacing: 0.06em;
+  }
+
+  .badge-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--mint);
+    box-shadow: 0 0 10px var(--mint);
+  }
+
+  .title {
+    font-size: {{TITLE_SIZE}};
+    font-weight: 900;
+    line-height: 1.22;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+  }
+
+  hl {
+    background: linear-gradient(95deg, #22d3ee 0%, #00f0b5 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .subtitle {
+    font-size: {{SUBTITLE_SIZE}};
+    line-height: 1.5;
+    color: #b8c6d8;
+    font-weight: 400;
+  }
+
+  .brand-line {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 8px;
+    font-size: 22px;
+    color: #8ea0b8;
+  }
+
+  .brand-line strong {
+    color: #e6edf3;
+    font-weight: 700;
+  }
+
+  .right {
+    position: relative;
+    z-index: 2;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .avatar-wrap {
+    position: relative;
+    width: {{AVATAR_SIZE}};
+    height: {{AVATAR_SIZE}};
+    border-radius: 50%;
+    padding: 10px;
+    background: linear-gradient(135deg, rgba(34, 211, 238, 0.55), rgba(0, 240, 181, 0.25));
+    box-shadow: 0 0 60px rgba(34, 211, 238, 0.28);
+  }
+
+  .avatar-wrap img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    background: #0b0f14;
+  }
+</style>
+</head>
+<body>
+  <div class="cover">
+    <div class="frame"></div>
+    <div class="rings"></div>
+
+    <div class="left">
+      <div class="badge"><span class="badge-dot"></span><span>{{BADGE}}</span></div>
+      <h1 class="title">{{TITLE}}</h1>
+      <p class="subtitle">{{SUBTITLE}}</p>
+      <div class="brand-line">
+        <strong>{{BRAND_NAME}}</strong>
+        <span>·</span>
+        <span>{{FOOTER_TAG}}</span>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="avatar-wrap">
+        <img src="{{AVATAR_DATA_URI}}" alt="{{BRAND_NAME}}" />
+      </div>
+    </div>
+  </div>
+</body>
+</html>
