@@ -27,7 +27,7 @@ import (
 )
 
 const (
-	bridgeVersion = "0.2.0"
+	bridgeVersion = "0.2.1"
 	defaultPort   = 9533
 )
 
@@ -48,6 +48,18 @@ func generateToken() string {
 	b := make([]byte, 18)
 	_, _ = rand.Read(b)
 	return "ap_" + hex.EncodeToString(b)
+}
+
+func saveConfigFile(cfg localConfig) error {
+	p := configPath()
+	if err := os.MkdirAll(filepath.Dir(p), 0o700); err != nil {
+		return err
+	}
+	out, err := json.MarshalIndent(cfg, "", "  ")
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(p, append(out, '\n'), 0o600)
 }
 
 func loadOrCreateConfig(flagToken string, flagPort int, regenerate bool) localConfig {
@@ -85,9 +97,7 @@ func loadOrCreateConfig(flagToken string, flagPort int, regenerate bool) localCo
 		shouldSave = true
 	}
 	if shouldSave {
-		_ = os.MkdirAll(filepath.Dir(p), 0o700)
-		out, _ := json.MarshalIndent(cfg, "", "  ")
-		_ = os.WriteFile(p, append(out, '\n'), 0o600)
+		_ = saveConfigFile(cfg)
 	}
 	return cfg
 }
@@ -105,6 +115,7 @@ type BridgeServer struct {
 	extVersion string
 	pending    map[string]chan rpcResult
 	upgrader   websocket.Upgrader
+	onShutdown func()
 }
 
 func NewBridgeServer(token string) *BridgeServer {
@@ -482,11 +493,34 @@ func (s *BridgeServer) handleMCP(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+func (s *BridgeServer) handleShutdown(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	auth := strings.TrimSpace(r.Header.Get("Authorization"))
+	if !strings.HasPrefix(auth, "Bearer ") || !tokenMatch(strings.TrimPrefix(auth, "Bearer "), s.token) {
+		http.Error(w, "unauthorized", http.StatusUnauthorized)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(map[string]any{"ok": true, "stopping": true})
+	if s.onShutdown != nil {
+		s.onShutdown()
+		return
+	}
+	go func() {
+		time.Sleep(150 * time.Millisecond)
+		os.Exit(0)
+	}()
+}
+
 func (s *BridgeServer) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/ws", s.handleWS)
 	mux.HandleFunc("/mcp", s.handleMCP)
 	mux.HandleFunc("/health", s.handleHealth)
+	mux.HandleFunc("/shutdown", s.handleShutdown)
 	return mux
 }
 
@@ -522,6 +556,7 @@ func main() {
 	flagPort := fs.Int("port", 0, "本机监听端口（仅绑定 127.0.0.1，默认 9533）")
 	flagToken := fs.String("token", "", "自定义配对 Token")
 	flagRegen := fs.Bool("regenerate", false, "重新生成随机 Token")
+	flagLogFile := fs.String("log-file", "", "可选日志输出文件路径（后台静默运行时使用）")
 	_ = fs.Parse(args)
 
 	cfg := loadOrCreateConfig(*flagToken, *flagPort, *flagRegen)
@@ -530,10 +565,27 @@ func main() {
 	case "token":
 		printConfigSnippet(cfg)
 		return
+	case "install":
+		if err := installService(cfg); err != nil {
+			log.Fatalf("安装用户级后台自启失败: %v", err)
+		}
+		return
+	case "uninstall":
+		if err := uninstallService(cfg); err != nil {
+			log.Fatalf("卸载用户级后台自启失败: %v", err)
+		}
+		return
+	case "stop":
+		if stopRunningBridge(cfg) {
+			fmt.Printf("[OK] 已停止运行中的本地桥 (127.0.0.1:%d)。\n", cfg.WSPort)
+		} else {
+			fmt.Printf("[INFO] 未检测到运行中的本地桥 (127.0.0.1:%d)。\n", cfg.WSPort)
+		}
+		return
 	case "doctor":
 		resp, err := http.Get(fmt.Sprintf("http://127.0.0.1:%d/health", cfg.WSPort))
 		if err != nil {
-			fmt.Printf("[FAIL] 未检测到运行中的 agentpress-bridge (127.0.0.1:%d)，请先运行 agentpress-bridge serve\n", cfg.WSPort)
+			fmt.Printf("[FAIL] 未检测到运行中的 agentpress-bridge (127.0.0.1:%d)，请先运行 agentpress-bridge serve 或 agentpress-bridge install\n", cfg.WSPort)
 			os.Exit(1)
 		}
 		defer resp.Body.Close()
@@ -543,6 +595,13 @@ func main() {
 		fmt.Println(string(out))
 		return
 	case "serve":
+		if strings.TrimSpace(*flagLogFile) != "" {
+			_ = os.MkdirAll(filepath.Dir(*flagLogFile), 0o700)
+			if lf, err := os.OpenFile(*flagLogFile, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600); err == nil {
+				defer lf.Close()
+				log.SetOutput(lf)
+			}
+		}
 		srv := NewBridgeServer(cfg.Token)
 		addr := fmt.Sprintf("127.0.0.1:%d", cfg.WSPort)
 		ln, err := net.Listen("tcp", addr)
@@ -559,13 +618,15 @@ func main() {
 				addr, err, configPath(), altPort, altPort,
 			)
 		}
-		printConfigSnippet(cfg)
-		log.Printf("[READY] 正在 127.0.0.1:%d 等待 Chrome 扩展与本地 MCP 客户端连接（按 Ctrl+C 退出）...", cfg.WSPort)
+		if strings.TrimSpace(*flagLogFile) == "" {
+			printConfigSnippet(cfg)
+		}
+		log.Printf("[READY] AgentPress Local Bridge v%s 正在 127.0.0.1:%d 等待 Chrome 扩展与本地 MCP 客户端连接...", bridgeVersion, cfg.WSPort)
 		if err := http.Serve(ln, srv.Handler()); err != nil {
 			log.Fatal(err)
 		}
 	default:
-		fmt.Println("用法: agentpress-bridge [serve | token | doctor] [--port 9533] [--token ap_xxx]")
+		fmt.Println("用法: agentpress-bridge [serve | install | uninstall | stop | token | doctor] [--port 9533] [--token ap_xxx]")
 		os.Exit(2)
 	}
 }

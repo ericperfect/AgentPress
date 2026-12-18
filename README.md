@@ -39,17 +39,17 @@ Publishing technical content across multiple creator platforms usually wastes an
 
 ### Mode 1: Local AI Agent / Harness (MCP + Skill, Recommended)
 
-1. Load the Chrome extension: download `agentpress-extension-v0.2.0.zip` from [GitHub Releases](https://github.com/ericperfect/AgentPress/releases) and unzip it anywhere (or clone this repo and use `extension/`), then open `chrome://extensions/` → enable **Developer Mode** → **Load unpacked**.
-2. Run the ~7MB standalone Go MCP bridge (zero Python/Node; binds `127.0.0.1:9533` only; config auto-saved to `~/.agentpress/config.json`):
-   - **Option A (Recommended — Prebuilt Single Binary, place in ANY folder)**: Download from [GitHub Releases](https://github.com/ericperfect/AgentPress/releases):
-     - **Windows**: `agentpress-bridge-windows-amd64.exe` — double-click directly (defaults to `serve`) or run `.\agentpress-bridge-windows-amd64.exe serve`
-     - **macOS**: `agentpress-bridge-darwin-arm64` (Apple Silicon) or `amd64` — `chmod +x ./agentpress-bridge-darwin-arm64 && ./agentpress-bridge-darwin-arm64 serve`
-     - **Linux**: `agentpress-bridge-linux-amd64` — `chmod +x ./agentpress-bridge-linux-amd64 && ./agentpress-bridge-linux-amd64 serve`
+1. Load the Chrome extension: download `agentpress-extension-v0.2.1.zip` from [GitHub Releases](https://github.com/ericperfect/AgentPress/releases) and unzip it anywhere (or clone this repo and use `extension/`), then open `chrome://extensions/` → enable **Developer Mode** → **Load unpacked**.
+2. Run the ~7MB standalone Go MCP bridge (zero Python/Node; binds `127.0.0.1:9533` only; config auto-saved to `~/.agentpress/config.json`; supports user-level background autostart via `install` / `uninstall` with **zero admin/UAC required**):
+   - **Option A (Recommended — Prebuilt Single Binary, place in ANY permanent folder)**: Download from [GitHub Releases](https://github.com/ericperfect/AgentPress/releases):
+     - **Windows**: `agentpress-bridge-windows-amd64.exe` — double-click to run once, or run `.\agentpress-bridge-windows-amd64.exe install` for silent windowless login autostart (`uninstall` to remove)
+     - **macOS**: `agentpress-bridge-darwin-arm64` (Apple Silicon) or `amd64` — `chmod +x ./agentpress-bridge-darwin-arm64 && ./agentpress-bridge-darwin-arm64 install` (LaunchAgent; or `serve` for foreground)
+     - **Linux**: `agentpress-bridge-linux-amd64` — `chmod +x ./agentpress-bridge-linux-amd64 && ./agentpress-bridge-linux-amd64 install` (`systemd --user`; or `serve` for foreground)
    - **Option B (Build from Source, Go 1.24+)**:
      ```bash
      # Build from source (Windows: -o ../dist/agentpress-bridge.exe)
      cd bridge && go build -ldflags="-s -w" -o ../dist/agentpress-bridge . && cd ..
-     ./dist/agentpress-bridge serve
+     ./dist/agentpress-bridge install   # or `serve` for foreground
      ```
 3. Enable **Local MCP Bridge** in the Chrome extension popup, paste the pairing token (or start with `--port` / `--token`), and click **Copy MCP JSON Config**.
 4. Paste into your MCP client (`http://127.0.0.1:9533/mcp` with `Authorization: Bearer <token>` — snippets for Antigravity, Cursor, WorkBuddy, Codex CLI, Claude Code, and Gemini CLI in [docs/EXTENSION_SETUP.md](docs/EXTENSION_SETUP.md)).

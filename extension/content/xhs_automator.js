@@ -323,28 +323,34 @@
         return r.width > 180 && r.height > 80 && /原创|声明|同意|协议/.test(m.textContent || "");
       });
       if (modal) {
-        const agreeTarget =
-          modal.querySelector('.d-checkbox-simulator, .d-checkbox, [role="checkbox"], [class*="checkbox"]') ||
-          findElementsByExactOrPartialText("我已阅读", modal, "label, span, div").find(isVisible) ||
-          findElementsByExactOrPartialText("同意", modal, "label, span, div").find(isVisible) ||
+        const checkboxWrap =
+          modal.querySelector(".originalContainer .d-checkbox, .d-checkbox, [role='checkbox']") ||
+          findElementsByExactOrPartialText("我已阅读", modal, "label, div, span").find(isVisible)?.closest(".d-checkbox, label, div");
+        const simulator = checkboxWrap?.querySelector(".d-checkbox-simulator, [class*='simulator']");
+        const innerInput =
+          checkboxWrap?.querySelector('input[type="checkbox"]') ||
           modal.querySelector('input[type="checkbox"]');
-        if (agreeTarget) {
-          const innerInput = agreeTarget.tagName === "INPUT" ? agreeTarget : agreeTarget.querySelector('input[type="checkbox"]');
-          const alreadyTicked = innerInput
-            ? innerInput.checked
-            : /checked|active|selected/i.test(agreeTarget.className || "");
-          if (!alreadyTicked) {
-            agreeTarget.click();
-            await humanWait(320, 500);
+        const isBoxTicked = () => {
+          if (innerInput) return Boolean(innerInput.checked);
+          const cls = `${checkboxWrap?.className || ""} ${simulator?.className || ""}`;
+          return !/\bunchecked\b/i.test(cls) && /\b(checked|is-checked|active|selected)\b/i.test(cls);
+        };
+        if ((simulator || checkboxWrap || innerInput) && !isBoxTicked()) {
+          (simulator || checkboxWrap || innerInput).click();
+          await humanWait(260, 420);
+          if (!isBoxTicked() && innerInput) {
+            innerInput.click();
+            await humanWait(220, 360);
           }
         }
         const findEnabledBtn = (txt) =>
           findElementsByExactOrPartialText(txt, modal, "button, [role='button']").find(
-            (b) => isVisible(b) && !b.disabled && !/disabled/i.test(b.className || "")
+            (b) => isVisible(b) && !b.disabled && !/\bdisabled\b/i.test(b.className || "")
           ) ||
-          findElementsByExactOrPartialText(txt, modal, "div, span").find(
-            (el) => isVisible(el) && el.closest("button, [role='button']") && !el.closest("button")?.disabled
-          );
+          findElementsByExactOrPartialText(txt, modal, "div, span").find((el) => {
+            const btn = el.closest("button, [role='button']");
+            return isVisible(el) && btn && !btn.disabled && !/\bdisabled\b/i.test(btn.className || "");
+          });
         const confirmBtn =
           findEnabledBtn("声明原创") ||
           findEnabledBtn("确认声明") ||

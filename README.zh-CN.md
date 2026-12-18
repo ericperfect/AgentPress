@@ -62,24 +62,24 @@
 
 **第一步：加载 Chrome 扩展并启动 ~7MB 单文件 Go 桥（零 Python / 零 Node）**
 
-1. 从 [GitHub Releases](https://github.com/ericperfect/AgentPress/releases) 下载 `agentpress-extension-v0.2.0.zip` 解压到任意文件夹（或 `git clone` 本仓库），在 Chrome `chrome://extensions/` 开启「开发者模式」→「加载已解压的扩展程序」选择解压目录（或 `extension/`）；
-2. 启动单文件 Go 桥（二选一）：
+1. 从 [GitHub Releases](https://github.com/ericperfect/AgentPress/releases) 下载 `agentpress-extension-v0.2.1.zip` 解压到任意文件夹（或 `git clone` 本仓库），在 Chrome `chrome://extensions/` 开启「开发者模式」→「加载已解压的扩展程序」选择解压目录（或 `extension/`）；
+2. 启动单文件 Go 桥（二选一；**长期使用推荐直接运行 `install` 注册用户级开机自启，无需管理员权限且 Windows 无黑框**）：
    - **方式 A（推荐，直接下载预编译单文件，放任意目录即可运行）**：
-     前往 [GitHub Releases](https://github.com/ericperfect/AgentPress/releases) 下载对应系统的单文件，**存到桌面 / 下载目录 / `~/bin` 等任意位置即可（无需放进源码目录，配置自动保存在 `~/.agentpress/config.json`）**：
-     - **Windows**：下载 `agentpress-bridge-windows-amd64.exe` → **直接双击运行**即可（默认执行 `serve`），或在终端运行 `.\agentpress-bridge-windows-amd64.exe serve`；
-     - **macOS (Apple Silicon / Intel)**：下载 `agentpress-bridge-darwin-arm64`（或 `amd64`）→ 终端执行 `chmod +x ./agentpress-bridge-darwin-arm64 && ./agentpress-bridge-darwin-arm64 serve`；
-     - **Linux**：下载 `agentpress-bridge-linux-amd64` → 终端执行 `chmod +x ./agentpress-bridge-linux-amd64 && ./agentpress-bridge-linux-amd64 serve`。
+     前往 [GitHub Releases](https://github.com/ericperfect/AgentPress/releases) 下载对应系统的单文件，**存到桌面 / 下载目录 / `~/bin` 等任意固定位置即可（无需放进源码目录，配置自动保存在 `~/.agentpress/config.json`）**：
+     - **Windows**：下载 `agentpress-bridge-windows-amd64.exe` → 临时体验**直接双击运行**；**推荐开机无黑框常驻**，在终端运行一次 `.\agentpress-bridge-windows-amd64.exe install`（卸载用 `uninstall`）；
+     - **macOS (Apple Silicon / Intel)**：下载 `agentpress-bridge-darwin-arm64`（或 `amd64`）→ `chmod +x ./agentpress-bridge-darwin-arm64 && ./agentpress-bridge-darwin-arm64 install`（注册 `LaunchAgents` 常驻，前台调试用 `serve`）；
+     - **Linux**：下载 `agentpress-bridge-linux-amd64` → `chmod +x ./agentpress-bridge-linux-amd64 && ./agentpress-bridge-linux-amd64 install`（注册 `systemd --user` 常驻，前台调试用 `serve`）。
    - **方式 B（从源码 5 秒编译，需 Go 1.24+）**：
      ```powershell
      # Windows (PowerShell)
      cd bridge; go build -ldflags="-s -w" -o ..\dist\agentpress-bridge.exe .; cd ..
-     .\dist\agentpress-bridge.exe serve
+     .\dist\agentpress-bridge.exe install   # 注册无黑框开机自启并立即后台运行（前台调试用 serve）
 
      # macOS / Linux
      # cd bridge && go build -ldflags="-s -w" -o ../dist/agentpress-bridge . && cd ..
-     # ./dist/agentpress-bridge serve
+     # ./dist/agentpress-bridge install
      ```
-     > 仅监听本机回环 `127.0.0.1:9533`。首次启动会在 `~/.agentpress/config.json` 自动生成随机配对 Token；如需更换端口或对齐扩展既有 Token，传 `--port <新端口> --token <Token>` 均会自动持久化记住（下次直接运行 `serve` 即可）。
+     > 仅监听本机回环 `127.0.0.1:9533`。首次启动会在 `~/.agentpress/config.json` 自动生成随机配对 Token；如需更换端口或对齐扩展既有 Token，传 `--port <新端口> --token <Token>` 均会自动持久化记住；常用运维子命令：`install`（注册开机自启并启动）/ `uninstall`（卸载并停止）/ `stop`（停止后台）/ `doctor`（健康体检）/ `token`（查看配对 JSON）。
 
 **第二步：与 Chrome 扩展配对并接入你的 Agent**
 

@@ -28,7 +28,7 @@ description: >-
 适用于 **Codex / Gemini CLI / WorkBuddy / Antigravity / Cursor / Claude Code** 等支持 MCP 的客户端：
 
 1. 获取并启动 ~7MB 单文件 Go 桥接程序（仅监听 `127.0.0.1:9533`，零 Python / 零 Node 依赖）：
-   - **直接下载（推荐）**：从 GitHub Releases 下载对应平台的单文件（Windows `agentpress-bridge-windows-amd64.exe` / macOS `agentpress-bridge-darwin-arm64` / Linux `agentpress-bridge-linux-amd64`），**存到本机任意目录即可运行**（Windows 直接双击即可，配置自动存在 `~/.agentpress/config.json`）；
+   - **直接下载（推荐）**：从 GitHub Releases 下载对应平台的单文件（Windows `agentpress-bridge-windows-amd64.exe` / macOS `agentpress-bridge-darwin-arm64` / Linux `agentpress-bridge-linux-amd64`），**存到本机任意固定目录即可运行**（支持 `install` 注册零管理员权限的用户级后台自启、Windows 无黑框常驻，`uninstall` 一键卸载；配置存在 `~/.agentpress/config.json`）；
    - **或源码编译（Go 1.24+）**：
    ```powershell
    # macOS/Linux 输出 ../dist/agentpress-bridge

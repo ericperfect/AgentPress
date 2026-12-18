@@ -226,3 +226,60 @@ func TestLoadOrCreateConfigPersistsPortAndToken(t *testing.T) {
 		t.Fatalf("expected persisted port 9601 & token, got %+v", cfg2)
 	}
 }
+
+func TestServiceTemplatesRenderCorrectly(t *testing.T) {
+	vbs := renderWindowsVBS(`C:\Tools\agentpress-bridge.exe`, `C:\Users\Demo\.agentpress\bridge.log`)
+	if !strings.Contains(vbs, `WScript.Shell`) || !strings.Contains(vbs, `, 0, False`) || !strings.Contains(vbs, `--log-file`) {
+		t.Fatalf("unexpected Windows VBS template: %s", vbs)
+	}
+
+	plist := renderDarwinPlist("/usr/local/bin/agentpress-bridge", "/Users/demo/.agentpress/bridge.log")
+	if !strings.Contains(plist, "<key>RunAtLoad</key>") || !strings.Contains(plist, darwinLabel) {
+		t.Fatalf("unexpected macOS plist template: %s", plist)
+	}
+
+	unit := renderSystemdUnit("/home/demo/bin/agentpress-bridge", "/home/demo/.agentpress/bridge.log")
+	if !strings.Contains(unit, "ExecStart=") || !strings.Contains(unit, "WantedBy=default.target") {
+		t.Fatalf("unexpected Linux systemd template: %s", unit)
+	}
+}
+
+func TestShutdownEndpointRequiresBearerToken(t *testing.T) {
+	called := false
+	srv := NewBridgeServer("ap_shutdown_secret")
+	srv.onShutdown = func() { called = true }
+	ts := httptest.NewServer(srv.Handler())
+	defer ts.Close()
+
+	// GET rejected with 405
+	resp, err := http.Get(ts.URL + "/shutdown")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = resp.Body.Close()
+	if resp.StatusCode != http.StatusMethodNotAllowed {
+		t.Fatalf("expected 405 on GET /shutdown, got %d", resp.StatusCode)
+	}
+
+	// POST without token rejected with 401
+	resp, err = http.Post(ts.URL+"/shutdown", "application/json", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = resp.Body.Close()
+	if resp.StatusCode != http.StatusUnauthorized || called {
+		t.Fatalf("expected 401 without token, got %d (called=%v)", resp.StatusCode, called)
+	}
+
+	// POST with valid Bearer token succeeds and triggers shutdown hook
+	req, _ := http.NewRequest(http.MethodPost, ts.URL+"/shutdown", nil)
+	req.Header.Set("Authorization", "Bearer ap_shutdown_secret")
+	resp, err = http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = resp.Body.Close()
+	if resp.StatusCode != http.StatusOK || !called {
+		t.Fatalf("expected 200 and called=true, got %d (called=%v)", resp.StatusCode, called)
+	}
+}
