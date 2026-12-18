@@ -1,34 +1,32 @@
 <!-- 公众号发布提醒：
 1. 封面图：assets/cover-wechat.png（2.35:1）
-2. 建议合集：AI 实战
+2. 建议合集：从 Studio 顶部「同步选项」拉取后选择
 3. 正文勿放可点击外链；外链放文末纯文本 + 引导后台回复关键词
 -->
-# 用 AgentPress 搭建 95% 自动化的个人多平台创作流
+# 用 AgentPress 搭建纯本地 1:1 多平台创作与草稿终审台
 
-写完一篇技术文章后，真正让人放弃更新的往往不是写作本身，而是接下来 1 小时的机械劳动：给公众号调 CSS 样式、把外链全剥成脚注、给知乎单独换一套写法、给小红书裁 6 张 3:4 竖图并逐字排查限流禁词。
+写完一篇技术文章后，真正让人放弃更新的往往不是写作本身，而是接下来 1 小时的机械劳动：给公众号调内联样式、把外链剥成文末纯文本、给知乎单独补 16:9 封面与话题、给小红书裁 3:4 竖图并逐字排查限流禁词，推完草稿箱还得逐个切回平台后台返工改错字。
 
-**AgentPress** 是一套轻量、纯本地的开源多平台创作工作台，用「AI 规则 + 零依赖出图 + 安全推草稿」把这套重复工作压缩成 3 条命令。
+**AgentPress** 是一套 **GNU GPL-3.0** 开源、纯本地运行的 1:1 多平台创作终审台与草稿箱助手（Chrome MV3 扩展 + 可选 7MB 单文件 Go MCP 桥），无需安装 Python、Node.js 或 Playwright，直接在本机浏览器内跑通完整闭环。
 
-## 核心工作流一览
+## 核心工作流对比
 
-| 阶段 | 传统手工流程 | AgentPress 自动化流 |
+| 阶段 | 传统手工多端发稿 | AgentPress 本地闭环 |
 | :--- | :--- | :--- |
-| **一鱼三吃** | 手动复制粘贴改 3 遍 | 改一份 `source.md`，AI 按 `AGENTS.md` + Skill 自动派生 |
-| **封面与卡片** | 开 Figma / 稿定一张张改字 | 纯标准库调本机 Chrome，10 秒渲染封面、架构图与 3:4 卡片 |
-| **合规防封** | 肉眼排查小红书禁词与外链 | `check_post.py` 自动拦截红线词、超长标题与隐私词表 |
-| **多端推稿** | 逐个后台传图排版粘文案 | `publish_drafts.py` 自动内联微信样式并推各端草稿箱 |
+| **一源多端** | 手动复制粘贴改多遍 | 写 1 份源稿，支持本地规则拆分、网页 AI 导入 JSON 或 Harness MCP 直推 |
+| **封面与卡片** | 开 Figma / 稿定逐张改字 | 浏览器原生 Canvas 2D，同屏对比 3 套主题，导出双比例封面与 3:4 卡片 |
+| **终审与合规** | 推完切多个后台肉眼排雷 | 1:1 仿真版心实时终审，自动拦截小红书禁词、公众号外链与私有隐私词 |
+| **多端推草稿** | 逐后台传图填合集/话题 | 一键填入所选草稿箱，物理不含自动发布，最终发表由创作者手动点击 |
 
-## 30 秒上手体验
+## 两种零门槛上手方式
+
+- **独立零环境模式**：在 Chrome `chrome://extensions/` 加载仓库 `extension/` 目录，点击弹窗进入 Studio，在「📝 源稿与导入」贴入源稿即可拆分、对比三套风格并一键填入草稿箱。
+- **本地 AI Harness / MCP 模式**：启动 7MB 单文件 `agentpress-bridge serve`（仅监听 `127.0.0.1:9533`），在扩展弹窗开启「本地 MCP 桥接」配对 Token 后，即可在 Codex / Cursor / Antigravity / Claude Code 中使用全部 11 个仅草稿 MCP 工具。
 
 ```bash
-# 1. 初始化一篇新文章（支持 tech / opensource / essay）
-uv run --python 3.11 python scripts/new_post.py 2026-01-demo "我的第一篇文章" --type tech
-
-# 2. 渲染全套封面、架构图、3:4 卡片与本地验收页
-uv run --python 3.11 python scripts/render_post.py posts/2026-01-demo
-
-# 3. 质检并推送草稿箱（只存草稿，人工核验后点发）
-uv run --python 3.11 python scripts/publish_drafts.py posts/2026-01-demo
+# 可选：从源码 5 秒编译单文件 Go MCP 桥（需 Go 1.24+；也可直接下载 Releases 二进制）
+cd bridge && go build -ldflags="-s -w" -o ../dist/agentpress-bridge . && cd ..
+./dist/agentpress-bridge serve
 ```
 
 ---
@@ -37,5 +35,5 @@ uv run --python 3.11 python scripts/publish_drafts.py posts/2026-01-demo
 
 - AgentPress 开源仓库：`https://github.com/ericperfect/AgentPress`
 
-> 本文由 **AgentPress** 示例工作流生成。
+> 本文由 **AgentPress** 示例工作流生成（GPL-3.0 开源，创作者产出 100% 归本人所有）。
 > 仓库地址可在公众号后台回复 **`GitHub`** 获取直达链接。

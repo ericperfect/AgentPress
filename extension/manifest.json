@@ -1,0 +1,54 @@
+{
+  "manifest_version": 3,
+  "name": "AgentPress — AI 多平台创作与 1:1 终审台",
+  "short_name": "AgentPress",
+  "version": "0.2.0",
+  "description": "本地多平台 1:1 创作终审台与草稿助手：多风格出图、红线质检，仅存草稿且 Cookie 不出本机。",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "AgentPress 创作助手",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background/service_worker.js",
+    "type": "module"
+  },
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "alarms",
+    "tabs",
+    "scripting",
+    "cookies"
+  ],
+  "host_permissions": [
+    "https://mp.weixin.qq.com/*",
+    "https://www.zhihu.com/*",
+    "https://zhuanlan.zhihu.com/*",
+    "https://api.zhihu.com/*",
+    "https://zhihu-pics-upload.zhimg.com/*",
+    "https://creator.xiaohongshu.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://creator.xiaohongshu.com/publish/*"
+      ],
+      "js": [
+        "content/xhs_automator.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

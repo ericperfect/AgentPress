@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgentPress Studio — 1:1 多平台创作终审台</title>
+  <link rel="stylesheet" href="studio.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="tb-left">
+      <img src="../icons/icon-48.png" class="tb-logo" alt="AgentPress" />
+      <span class="tb-name">AgentPress <span class="tb-sub">Studio</span></span>
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="source">📝 源稿与导入</button>
+        <button class="tab" data-tab="compare">🎨 三风格对比</button>
+        <button class="tab" data-tab="wechat">💬 公众号</button>
+        <button class="tab" data-tab="zhihu">📘 知乎</button>
+        <button class="tab" data-tab="xhs">📕 小红书</button>
+      </nav>
+    </div>
+
+    <div class="tb-right">
+      <button id="btn-inbox" class="btn-ghost inbox-btn" title="查看所有 AI MCP 推送与本地稿件、各平台推送状态">
+        📬 稿件箱 <span id="inbox-count" class="inbox-count">1</span><span id="inbox-unread-dot" class="unread-dot hidden"></span>
+      </button>
+      <button id="btn-compliance" class="badge pass" title="点击查看合规与隐私质检详情">✓ 质检通过</button>
+      <button id="btn-fetch-options" class="btn-ghost" title="从已登录的各平台后台拉取最新合集、专栏与活动">同步选项</button>
+      <button id="btn-brand-modal" class="btn-ghost" title="品牌配置与本地隐私屏蔽词">⚙️ 品牌</button>
+      <button id="btn-export-draft" class="btn-ghost" title="导出当前终稿 JSON">📤 导出</button>
+      <button id="btn-open-sync" class="btn-primary">一键填入草稿箱 →</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- ===== TAB 0: 一源多端源稿入口与 JSON 导入 ===== -->
+    <section id="panel-source" class="panel split-panel active">
+      <div class="editor-col">
+        <div class="section-bar">
+          <h2>① 唯一源稿（一源多端适配入口）</h2>
+          <div class="btn-row-mini">
+            <button id="btn-load-demo-source" class="btn-mini ghost">加载示例源稿</button>
+            <button id="btn-clear-source" class="btn-mini ghost">清空</button>
+          </div>
+        </div>
+
+        <div class="flow-ribbon">
+          <span><strong>①</strong> 贴入 1 份源稿</span>
+          <span class="flow-sep">→</span>
+          <span><strong>②</strong> 按规则拆分 或 复制提示词给 AI 改写</span>
+          <span class="flow-sep">→</span>
+          <span><strong>③</strong> 三风格对比 &amp; 1:1 终审</span>
+          <span class="flow-sep">→</span>
+          <span><strong>④</strong> 一键填入草稿箱</span>
+        </div>
+
+        <div class="target-bar">
+          <span class="target-label">目标平台：</span>
+          <div id="source-platform-checks" class="target-checks"></div>
+          <span class="ext-pill" title="平台层通过 extension/core/platforms.js 与 adapters/registry.js 注册，支持按需扩展更多平台">+ 架构可扩展更多平台</span>
+        </div>
+
+        <div class="field grow">
+          <div class="field-head">
+            <span>唯一源稿 Markdown（只需写好这一份；支持标题、正文、对比表、代码块与参考链接）</span>
+            <span id="src-word-count" class="stat-pill">0 字</span>
+          </div>
+          <textarea id="src-md" class="code-area source-area" placeholder="在这里粘贴你的唯一源稿 Markdown（# 标题、正文、## 章节、代码块、参考链接）..."></textarea>
+        </div>
+
+        <div class="source-actions">
+          <button id="btn-rule-split" class="btn-primary">按规则生成多端草稿</button>
+          <button id="btn-copy-prompt" class="btn-cyan-outline">复制 AI 改写提示词</button>
+        </div>
+
+        <div id="source-status" class="status-banner hidden"></div>
+      </div>
+
+      <div class="preview-col source-right-col">
+        <div class="info-card">
+          <div class="section-bar">
+            <h2>② 导入 AI 生成的多平台 JSON（网页 AI 模式）</h2>
+            <button id="btn-fill-current-json" class="btn-mini ghost">填入当前草稿 JSON</button>
+          </div>
+          <p class="card-desc">
+            把左侧「复制 AI 改写提示词」发给任意网页大模型（DeepSeek / ChatGPT / Gemini / 豆包 / Claude），将返回的
+            <code>```json</code> 代码块直接粘贴到下方，点击导入即可刷新各平台 1:1 预览与卡片渲染。
+          </p>
+          <textarea
+            id="import-json-input"
+            class="code-area import-area"
+            placeholder="将 AI 返回的 ```json ... ``` 或纯 JSON 直接粘贴到这里..."
+          ></textarea>
+          <div class="import-actions">
+            <button id="btn-import-json" class="btn-primary">导入 JSON 并预览</button>
+            <button id="btn-jump-compare" class="btn-ghost">查看三风格对比 →</button>
+          </div>
+          <div id="import-status" class="status-banner hidden"></div>
+        </div>
+
+        <div class="info-card harness-card">
+          <div class="section-bar">
+            <h2>🔗 本地 AI Harness / MCP 直连用法（推荐进阶）</h2>
+            <button id="btn-copy-harness-prompt" class="btn-mini">📋 复制 Harness 协作提示词</button>
+          </div>
+          <p class="card-desc">
+            如果你本地正在使用 <strong>Codex / Gemini CLI / WorkBuddy / Antigravity / Cursor / Claude Code</strong>，只需运行
+            7MB 单文件 <code>agentpress-bridge serve</code>，并在浏览器右上角扩展弹窗点「复制 MCP JSON 配置」接入
+            <code>http://127.0.0.1:9533/mcp</code>：
+          </p>
+          <ol class="harness-steps">
+            <li><strong>探查环境：</strong>AI 调用 <code>press_status</code> 与 <code>press_list_options</code> 获取已接入平台、登录态及后台合集/专栏/活动。</li>
+            <li><strong>一源多端改写 + 质检：</strong>AI 遵循仓库 Skill（<code>.agents/skills/content-publish/SKILL.md</code>）改写并调 <code>press_check_compliance</code>（0 错误通过）。</li>
+            <li><strong>直推本页终审：</strong>AI 调用 <code>press_open_studio</code> 自动把多端成稿推送到此页面并跳转 1:1 预览；你确认后再由你或 AI 仅填入草稿箱（物理无自动发布）。</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TAB 1: 三风格并排对比 ===== -->
+    <section id="panel-compare" class="panel">
+      <div class="compare-header">
+        <div>
+          <h1>三套视觉风格同屏对比</h1>
+          <p>同一份封面、小红书首图卡片与公众号排版样式实时同屏渲染；选定一套即刻全局生效。</p>
+        </div>
+        <div class="cover-quick-edit">
+          <label class="field">
+            <span>封面角标</span>
+            <input id="quick-cover-badge" type="text" placeholder="如 OPEN SOURCE · AGENTPRESS" />
+          </label>
+          <label class="field">
+            <span>封面大标题（&lt;hl&gt;高亮&lt;/hl&gt; · &lt;br&gt;换行）</span>
+            <input id="quick-cover-title" type="text" placeholder="封面大标题" />
+          </label>
+          <label class="field">
+            <span>封面副标题</span>
+            <input id="quick-cover-sub" type="text" placeholder="一句话副标题" />
+          </label>
+          <button id="btn-refresh-cover" class="btn-cyan-outline cover-refresh-btn" title="回车或点击刷新封面预览">刷新封面</button>
+        </div>
+      </div>
+      <div id="compare-grid" class="compare-grid"></div>
+    </section>
+
+    <!-- ===== TAB 2: 微信公众号 (左编右看 390px 真机框) ===== -->
+    <section id="panel-wechat" class="panel split-panel">
+      <div class="editor-col">
+        <div class="section-bar">
+          <h2>微信公众号终审与选项</h2>
+          <span id="wc-word-count" class="stat-pill">0 字</span>
+        </div>
+
+        <div class="form-grid">
+          <label class="field span-2">
+            <span>文章标题（≤64 字）</span>
+            <input id="wc-title" type="text" />
+          </label>
+          <label class="field">
+            <span>作者署名</span>
+            <input id="wc-author" type="text" />
+          </label>
+          <div class="field">
+            <span>加入合集（点顶部「同步选项」自动拉取）</span>
+            <div class="combo-wrap" data-combo="wc-collection">
+              <input id="wc-collection" type="text" placeholder="可选，同步后点右侧箭头选择或手填" autocomplete="off" />
+              <button type="button" class="combo-toggle" data-target="wc-collection" title="展开后台已拉取合集">▾</button>
+              <div id="wc-collection-menu" class="combo-menu hidden"></div>
+            </div>
+          </div>
+          <label class="field span-2">
+            <span>转发卡片摘要 <small id="wc-digest-count">(0/120，建议 ≤54)</small></span>
+            <input id="wc-digest" type="text" maxlength="120" />
+          </label>
+          <label class="field">
+            <span>留言权限</span>
+            <select id="wc-comment-mode">
+              <option value="all">所有人可留言</option>
+              <option value="fans">仅关注后可留言</option>
+              <option value="off">关闭留言</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>创作来源</span>
+            <select id="wc-claim-source">
+              <option value="">未添加</option>
+              <option value="4">包含 AI 辅助创作</option>
+              <option value="1">取材网络</option>
+              <option value="2">个人观点仅供参考</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>阅读原文链接（可选）</span>
+            <input id="wc-source-url" type="text" placeholder="未认证个人号通常留空" />
+          </label>
+          <div class="field switches-inline">
+            <label class="chk"><input id="wc-original" type="checkbox" checked /> 声明原创</label>
+            <label class="chk" title="需声明原创后方可生效"><input id="wc-reward" type="checkbox" /> 开启赞赏</label>
+            <label class="chk"><input id="wc-recommend" type="checkbox" checked /> 平台推荐</label>
+          </div>
+        </div>
+
+        <div class="field grow">
+          <div id="wc-custom-html-bar" class="passthrough-bar hidden">
+            <span>正文样式来源：</span>
+            <div class="seg-toggle">
+              <button id="btn-wc-mode-html" class="seg-btn active" type="button">AI 自定义 HTML</button>
+              <button id="btn-wc-mode-md" class="seg-btn" type="button">Markdown 排版</button>
+            </div>
+          </div>
+          <div id="wc-custom-cover-bar" class="passthrough-bar hidden">
+            <span>2.35:1 封面来源：</span>
+            <div class="seg-toggle">
+              <button id="btn-wc-cover-custom" class="seg-btn active" type="button">AI 自定义原图</button>
+              <button id="btn-wc-cover-tpl" class="seg-btn" type="button">内置模板封面</button>
+            </div>
+          </div>
+          <div class="field-head">
+            <span>公众号正文（Markdown — 修改即实时更新右侧 1:1 预览）</span>
+            <div class="btn-row-mini">
+              <button id="btn-edit-wc-cover" class="btn-mini ghost">修改封面</button>
+              <button id="btn-dl-wc-cover" class="btn-mini">下载 2.35:1 封面 PNG</button>
+            </div>
+          </div>
+          <textarea id="wc-md" class="code-area"></textarea>
+        </div>
+      </div>
+
+      <div class="preview-col">
+        <div class="preview-toolbar">
+          <span class="preview-label">微信公众号 1:1 手机端真机预览（390px）</span>
+          <label class="chk"><input id="wc-dark-sim" type="checkbox" /> 模拟微信深色模式</label>
+        </div>
+
+        <div class="phone-stage">
+          <div id="wc-phone" class="wx-phone">
+            <div class="wx-statusbar"><span>09:41</span><span>微信公众号 · 1:1 仿真</span><span>5G</span></div>
+            <div class="wx-scroll">
+              <!-- 微信转发卡片预览 -->
+              <div class="wx-share-card">
+                <div class="wx-share-label">微信转发 / 订阅号信息流卡片预览</div>
+                <img id="wc-cover-preview" class="wx-cover-img" alt="2.35:1 封面" />
+                <div id="wc-share-title" class="wx-share-title"></div>
+                <div id="wc-share-digest" class="wx-share-digest"></div>
+              </div>
+              <hr class="wx-sep" />
+              <h1 id="wc-preview-h1" class="wx-article-title"></h1>
+              <div class="wx-meta-line">
+                <span id="wc-preview-orig" class="wx-orig-tag">原创</span>
+                <span id="wc-preview-author" class="wx-author"></span>
+                <span id="wc-preview-col" class="wx-col-tag"></span>
+              </div>
+              <div id="wc-preview-body" class="wx-article-body"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TAB 3: 知乎专栏 (左编右看 690px 真实版心) ===== -->
+    <section id="panel-zhihu" class="panel split-panel">
+      <div class="editor-col">
+        <div class="section-bar">
+          <h2>知乎专栏终审与选项</h2>
+          <span id="zh-word-count" class="stat-pill">0 字</span>
+        </div>
+
+        <div class="form-grid">
+          <label class="field span-2">
+            <span>知乎标题（≤100 字）</span>
+            <input id="zh-title" type="text" />
+          </label>
+          <div class="field">
+            <span>投稿专栏（可选，点顶部「同步选项」自动拉取）</span>
+            <div class="combo-wrap" data-combo="zh-column">
+              <input id="zh-column" type="text" placeholder="可选，留空则不挂专栏" autocomplete="off" />
+              <button type="button" class="combo-toggle" data-target="zh-column" title="展开后台已拉取专栏">▾</button>
+              <div id="zh-column-menu" class="combo-menu hidden"></div>
+            </div>
+          </div>
+          <label class="field">
+            <span>创作声明</span>
+            <select id="zh-disclaimer">
+              <option value="">无声明</option>
+              <option value="ai_creation">包含 AI 辅助创作</option>
+              <option value="personal_experience">个人观点仅供参考</option>
+              <option value="fictional">包含虚构创作</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>评论权限</span>
+            <select id="zh-comment-perm">
+              <option value="anyone">所有人可评论</option>
+              <option value="censor">评论由作者筛选</option>
+              <option value="nobody">关闭评论</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>投稿至问题（可选，填问题链接或 ID）</span>
+            <input id="zh-question" type="text" placeholder="如 https://www.zhihu.com/question/..." />
+          </label>
+          <label class="field">
+            <span>定时发布（可选）</span>
+            <input id="zh-schedule" type="datetime-local" />
+          </label>
+          <label class="field">
+            <span>文章话题（最多 3 个，逗号分隔）</span>
+            <input id="zh-topics" type="text" placeholder="人工智能, 效率工具, 开源项目" />
+          </label>
+        </div>
+
+        <div class="field grow">
+          <div id="zh-custom-cover-bar" class="passthrough-bar hidden">
+            <span>16:9 封面来源：</span>
+            <div class="seg-toggle">
+              <button id="btn-zh-cover-custom" class="seg-btn active" type="button">AI 自定义原图</button>
+              <button id="btn-zh-cover-tpl" class="seg-btn" type="button">内置模板封面</button>
+            </div>
+          </div>
+          <div class="field-head">
+            <span>知乎正文（Markdown，保留可点击 GitHub 外链）</span>
+            <div class="btn-row-mini">
+              <button id="btn-edit-zh-cover" class="btn-mini ghost">修改封面</button>
+              <button id="btn-dl-zh-cover" class="btn-mini">下载 16:9 封面 PNG</button>
+            </div>
+          </div>
+          <textarea id="zh-md" class="code-area"></textarea>
+        </div>
+      </div>
+
+      <div class="preview-col">
+        <div class="preview-toolbar">
+          <span class="preview-label">知乎专栏 1:1 真实版心预览（690px）</span>
+        </div>
+        <div class="zhihu-stage">
+          <article class="zhihu-page">
+            <img id="zh-cover-preview" class="zhihu-cover" alt="知乎 16:9 封面" />
+            <h1 id="zh-preview-h1" class="zhihu-title"></h1>
+            <div class="zhihu-author-row">
+              <img id="zh-preview-avatar" class="zhihu-avatar" alt="avatar" />
+              <div>
+                <div id="zh-preview-author" class="zhihu-author-name"></div>
+                <div id="zh-preview-col" class="zhihu-col-sub"></div>
+              </div>
+            </div>
+            <div id="zh-preview-body" class="zhihu-body"></div>
+            <div id="zh-preview-topics" class="zhihu-topics"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TAB 4: 小红书图文 (左编右看手机卡片轮播) ===== -->
+    <section id="panel-xhs" class="panel split-panel">
+      <div class="editor-col">
+        <div class="section-bar">
+          <h2>小红书原生多图（target=image）全选项</h2>
+          <span id="xhs-title-counter" class="stat-pill">0 / 20 字</span>
+        </div>
+
+        <div class="form-grid">
+          <label class="field span-2">
+            <span>小红书标题（硬上限 20 字，严禁网址与导流禁词）</span>
+            <input id="xhs-title" type="text" />
+          </label>
+          <label class="field span-2">
+            <span>#话题标签（逗号分隔，填表时自动触发官网下拉选中为蓝色话题）</span>
+            <input id="xhs-tags" type="text" placeholder="AI工具, 独立开发, 效率工具, 开源项目, 程序员" />
+          </label>
+          <div class="field">
+            <span>加入合集（点顶部「同步选项」自动拉取）</span>
+            <div class="combo-wrap" data-combo="xhs-collection">
+              <input id="xhs-collection" type="text" placeholder="可选，直接手填或同步后点选" autocomplete="off" />
+              <button type="button" class="combo-toggle" data-target="xhs-collection" title="展开后台已拉取合集">▾</button>
+              <div id="xhs-collection-menu" class="combo-menu hidden"></div>
+            </div>
+          </div>
+          <label class="field">
+            <span>内容类型声明</span>
+            <select id="xhs-declaration">
+              <option value="">不选</option>
+              <option value="笔记含AI合成内容">笔记含AI合成内容</option>
+              <option value="虚构演绎，仅供娱乐">虚构演绎，仅供娱乐</option>
+              <option value="内容包含营销广告">内容包含营销广告</option>
+              <option value="内容来源声明">内容来源声明</option>
+            </select>
+          </label>
+          <div class="field">
+            <span>关联活动（点顶部「同步选项」自动拉取）</span>
+            <div class="combo-wrap" data-combo="xhs-activity">
+              <input id="xhs-activity" type="text" placeholder="如：此刻存档计划" autocomplete="off" />
+              <button type="button" class="combo-toggle" data-target="xhs-activity" title="展开后台已拉取活动">▾</button>
+              <div id="xhs-activity-menu" class="combo-menu hidden"></div>
+            </div>
+          </div>
+          <label class="field">
+            <span>添加地点（可选）</span>
+            <input id="xhs-location" type="text" placeholder="地点名（留空不填）" />
+          </label>
+          <label class="field">
+            <span>定时发布（可选）</span>
+            <input id="xhs-schedule" type="datetime-local" />
+          </label>
+          <div class="field switches-inline">
+            <label class="chk"><input id="xhs-original" type="checkbox" /> 原创声明</label>
+            <label class="chk"><input id="xhs-allow-copy" type="checkbox" checked /> 允许正文复制</label>
+          </div>
+        </div>
+
+        <label class="field">
+          <span>小红书纯净正文（已去重复标题，建议 200–450 字）</span>
+          <textarea id="xhs-body" class="code-area short-area"></textarea>
+        </label>
+
+        <div class="field grow">
+          <div id="xhs-custom-imgs-bar" class="passthrough-bar hidden">
+            <span id="xhs-custom-imgs-label">多图来源：</span>
+            <div class="seg-toggle">
+              <button id="btn-xhs-imgs-custom" class="seg-btn active" type="button">AI 自定义原图</button>
+              <button id="btn-xhs-imgs-tpl" class="seg-btn" type="button">内置模板卡片</button>
+            </div>
+          </div>
+          <div class="field-head">
+            <span>3:4 卡片数据 JSON（改完点「重绘卡片」或按 Ctrl+Enter 生效）</span>
+            <div class="btn-row-mini">
+              <button id="btn-refresh-xhs-cards" class="btn-mini primary-mini" title="快捷键 Ctrl+Enter">重绘卡片</button>
+              <button id="btn-dl-all-cards" class="btn-mini">下载全部 PNG 卡片</button>
+            </div>
+          </div>
+          <textarea id="xhs-cards-json" class="code-area"></textarea>
+        </div>
+      </div>
+
+      <div class="preview-col">
+        <div class="preview-toolbar">
+          <span class="preview-label">小红书 1:1 手机图文滑动预览（1080×1440 PNG 真实渲染）</span>
+          <span id="xhs-card-index" class="stat-pill">1 / 1</span>
+        </div>
+
+        <div class="phone-stage">
+          <div class="xhs-phone">
+            <div class="xhs-carousel">
+              <img id="xhs-active-card" class="xhs-card-img" alt="小红书卡片预览" />
+              <button id="xhs-prev" class="car-btn prev">‹</button>
+              <button id="xhs-next" class="car-btn next">›</button>
+              <div id="xhs-dots" class="xhs-dots"></div>
+            </div>
+            <div class="xhs-note-body">
+              <div id="xhs-preview-title" class="xhs-title"></div>
+              <div id="xhs-preview-text" class="xhs-text"></div>
+              <div id="xhs-preview-tags" class="xhs-tags"></div>
+              <div id="xhs-preview-meta" class="xhs-meta-badges"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Modal: 合规与隐私质检详情 ===== -->
+  <div id="modal-compliance" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>红线与隐私质检报告</h3>
+        <button class="modal-close" data-close="modal-compliance">×</button>
+      </div>
+      <div id="compliance-detail" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ===== Modal: 品牌配置与私有隐私词表 ===== -->
+  <div id="modal-brand" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>个人品牌配置 &amp; 本地隐私屏蔽词（仅存本机浏览器）</h3>
+        <button class="modal-close" data-close="modal-brand">×</button>
+      </div>
+      <div class="modal-body form-grid">
+        <label class="field">
+          <span>多平台统一品牌名</span>
+          <input id="brand-name" type="text" />
+        </label>
+        <label class="field">
+          <span>顶部角标（Kicker）</span>
+          <input id="brand-kicker" type="text" />
+        </label>
+        <label class="field span-2">
+          <span>个人简介（卡片末页展示）</span>
+          <input id="brand-tagline" type="text" />
+        </label>
+        <label class="field span-2">
+          <span>短副标（卡片页脚）</span>
+          <input id="brand-short-sub" type="text" />
+        </label>
+        <label class="field span-2">
+          <span>上传自定义头像（图片本地转 DataURL，永不上传服务器）</span>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <img id="brand-avatar-preview" src="../icons/icon-128.png" alt="当前头像" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:1px solid rgba(255,255,255,0.18);" />
+            <input id="brand-avatar-file" type="file" accept="image/*" />
+          </div>
+        </label>
+        <label class="field span-2">
+          <span>本地私有隐私屏蔽词表（每行 1 个词：真实姓名 / 公司名 / 私有项目代号，发前硬拦截）</span>
+          <textarea id="brand-privacy-list" class="code-area short-area" placeholder="例如：&#10;我的公司名&#10;我的真实姓名&#10;internal.company.local"></textarea>
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button id="btn-save-brand" class="btn-primary">保存本地配置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Modal: 一键填入所选平台草稿箱 ===== -->
+  <div id="modal-sync" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>一键填入所选平台草稿箱（物理无自动发布）</h3>
+        <button class="modal-close" data-close="modal-sync">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="sync-hint">确认所有 1:1 预览与质检无误后勾选目标平台；推送完成后直接打开对应平台编辑页人工点击发布即可。</p>
+        <div id="sync-checks" class="sync-checks"></div>
+        <div id="sync-progress" class="sync-log hidden"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-ghost" data-close="modal-sync">取消</button>
+        <button id="btn-run-sync" class="btn-primary">开始填入草稿箱</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Drawer: 稿件箱与 AI 推送记录 ===== -->
+  <div id="drawer-inbox" class="drawer-backdrop hidden">
+    <aside class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <h3>📬 稿件箱 &amp; AI 推送记录</h3>
+          <p class="drawer-sub">集中管理 AI MCP 推送、JSON 导入与规则拆分稿件，追踪各平台是否已推草稿</p>
+        </div>
+        <div class="btn-row-mini">
+          <button id="btn-new-draft" class="btn-mini primary-mini">+ 新建空白稿</button>
+          <button class="modal-close" data-close="drawer-inbox">×</button>
+        </div>
+      </div>
+      <div class="inbox-filters" id="inbox-filters">
+        <button class="filter-chip active" data-filter="all">全部</button>
+        <button class="filter-chip" data-filter="mcp">🤖 AI 推送</button>
+        <button class="filter-chip" data-filter="pending">待推草稿</button>
+        <button class="filter-chip" data-filter="synced">已推草稿</button>
+      </div>
+      <div id="inbox-list" class="inbox-list"></div>
+    </aside>
+  </div>
+
+  <div id="studio-toast" class="studio-toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="studio.js"></script>
+</body>
+</html>

@@ -2,69 +2,80 @@
 
 # AgentPress
 
-**AI-Driven, Zero-Dependency Multi-Platform Tech Publishing Workbench**
+**Agent-Driven Multi-Platform Publishing Engine (MCP + Agent Skill + Chrome Extension)**
 
-*One `source.md` → AI Multi-Platform Adaptation → 10s Headless Dark-Cyber Cards, Covers & Diagrams → Privacy & Compliance Gate → Safe Draft-Only Sync*
+<p>Connect Codex, Cursor, Claude Code, Antigravity, Gemini CLI, WorkBuddy, or any local AI Agent / Harness to automate multi-platform rewriting, cover &amp; 3:4 card generation, compliance gating, and one-click sync of covers, topics, and collections to WeChat, Zhihu, Xiaohongshu, and more — ready for final publish (100% local, no cloud cookies, physically draft-only; also works standalone in Chrome with zero CLI).</p>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-22d3ee.svg)](LICENSE)
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-00f0b5.svg)](#quick-start)
-[![Zero Python Deps](https://img.shields.io/badge/Python_Deps-0_External-0ea5e9.svg)](#why-agentpress)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-22d3ee.svg)](LICENSE)
+[![Agent & MCP Ready](https://img.shields.io/badge/Agent%20%2F%20MCP-Streamable_HTTP_7MB_Go-0ea5e9.svg)](#mode-1-local-ai-agent--harness-mcp--skill-recommended)
+[![Zero Python/Node](https://img.shields.io/badge/Runtime-0_Python_%7C_0_Node-00f0b5.svg)](#quick-start)
+[![Extensible Platforms](https://img.shields.io/badge/Platforms-WeChat_%7C_Zhihu_%7C_XHS_%2B_Extensible-6366f1.svg)](#extensible-multi-platform-architecture)
 
 [简体中文](README.zh-CN.md) · [English](README.md)
+
+<br/>
+
+![AgentPress v0.2 Architecture](docs/workflow-architecture.png)
 
 </div>
 
 ---
 
-![AgentPress Workflow Architecture](docs/workflow-architecture.png)
-
 ## Why AgentPress?
 
-Writing a technical post is only half the battle. Publishing across **WeChat Official Account**, **Zhihu**, and **Xiaohongshu (RED)** usually burns another hour on repetitive formatting, resizing covers, cutting 3:4 cards, scrubbing forbidden words, and fighting platform quirks.
+Publishing technical content across multiple creator platforms usually wastes an hour on repetitive formatting, resizing covers, rendering 3:4 cards, scrubbing forbidden words, and bouncing between backend tabs after discovering a tiny typo in a pushed draft.
 
-**AgentPress** turns that entire workflow into a lightweight, local-first engineering pipeline built on **zero external Python dependencies**:
+**AgentPress** turns multi-platform content production into an **Agent-native local pipeline** (Chrome MV3 Extension + optional ~7MB standalone Go Streamable HTTP MCP bridge, zero Python / zero Node):
 
-1. **Single-file Brand Config (`templates/brand/brand.json`)**: Change brand name, tagline, avatar, column, and keyword in one JSON file — every cover, 3:4 card, scaffold, and preview page updates automatically.
-2. **Topic-Routed Scaffolding (`scripts/new_post.py --type`)**:
-   - `opensource`: WeChat + Zhihu + Zhihu Q&A (`zhihu-qa.md`) + Xiaohongshu + Weekly/HelloGitHub drafts (`extra-channels.md`).
-   - `tech`: WeChat + Zhihu + Xiaohongshu.
-   - `essay`: WeChat + Xiaohongshu only (automatically skips Zhihu).
-3. **Zero-Dependency Headless Visual Renderer (`scripts/render_post.py`)**:
-   - Invokes your locally installed Chrome/Edge with an isolated temporary `--user-data-dir` (no Playwright or 300 MB browser download).
-   - Auto-renders `posts/<slug>/assets/*.html` architecture diagrams, WeChat 2.35:1 covers (`1800×766`), Zhihu 16:9 covers (`1600×900`), 5 dark-cyber Xiaohongshu 3:4 card layouts (`1080×1440`), and an all-in-one local review page (`preview.html`).
-4. **Hard Compliance & Privacy Gate (`scripts/check_post.py`)**:
-   - Blocks Xiaohongshu URLs/forbidden off-platform terms, `>20`-char titles, clickable external links in WeChat bodies, broken image links, local filesystem paths, secret tokens, and your gitignored `.privacy-blocklist.txt`.
-5. **Safe Draft-Only Sync (`scripts/publish_drafts.py`)**:
-   - Uses [WechatSync v2](https://github.com/wechatsync/Wechatsync) local WebSocket bridge so your browser cookies never leave your machine.
-   - Runs pre-flight auth diagnostics (`wechatsync doctor --json`), compiles inline-safe WeChat HTML, routes Xiaohongshu 3:4 cards to native `target=image` mode (`--open-xhs` helper), and **never auto-publishes** — always leaving final review to a human.
-6. **Agent-Ready (`AGENTS.md` + `.agents/skills/content-publish/`)**:
-   - Works out of the box with Cursor, Antigravity, Claude Code, and Codex via progressive-disclosure Agent Skills.
+1. **Agent & Harness Native (MCP + Agent Skill)**: Ships with [`.agents/skills/content-publish/SKILL.md`](.agents/skills/content-publish/SKILL.md), [AGENTS.md](AGENTS.md), and **11 strictly draft-only MCP tools** for **Codex, Cursor, Claude Code, Antigravity, Gemini CLI, and WorkBuddy** — let your agent inspect live platform collections/columns, rewrite 1 source Markdown per platform, pass compliance checks, and sync Canvas-rendered covers/cards straight into your draft boxes.
+2. **Automated Visual Assets & Full Platform Options**: Browser-native Canvas 2D renders 3 curated themes (**Cyber Dark**, **Apple Light**, **Warm Editorial**) into 2.35:1 WeChat covers (`1800×766`), 16:9 Zhihu covers (`1600×900`), and 5 structured 3:4 card layouts (`1080×1440`) — plus live 1:1 previews before syncing so you never bounce between backend tabs to fix typos.
+3. **Real-Time Compliance & Local Privacy Gate**: Scans covers, bodies, custom HTML, tags, and all cards to block forbidden words, URLs in Xiaohongshu, `>20`-char titles, clickable WeChat links, local paths, secret tokens, and your private local blocklist.
+4. **Physically Draft-Only / Fill-Only & 100% Local**: Zero automated live publishing anywhere in the codebase. Cookies, drafts, avatars, and privacy lists never leave your machine; final publishing is always clicked by the human creator.
+5. **Standalone Zero-CLI Mode Included**: Don't run a local agent? Use the Chrome extension standalone with built-in rule splitting or copy the self-contained AI prompt (`prompts/multi-platform-adapt.md`) for any web LLM.
 
 ---
 
 ## Quick Start
 
-```bash
-git clone https://github.com/ericperfect/AgentPress.git
-cd AgentPress
+### Mode 1: Local AI Agent / Harness (MCP + Skill, Recommended)
 
-# 1. Render the built-in demo post (covers + 3:4 cards + local preview.html)
-python scripts/render_post.py posts/2026-01-hello-agentpress
+1. Load the Chrome extension: download `agentpress-extension-v0.2.0.zip` from [GitHub Releases](https://github.com/ericperfect/AgentPress/releases) and unzip it anywhere (or clone this repo and use `extension/`), then open `chrome://extensions/` → enable **Developer Mode** → **Load unpacked**.
+2. Run the ~7MB standalone Go MCP bridge (zero Python/Node; binds `127.0.0.1:9533` only; config auto-saved to `~/.agentpress/config.json`):
+   - **Option A (Recommended — Prebuilt Single Binary, place in ANY folder)**: Download from [GitHub Releases](https://github.com/ericperfect/AgentPress/releases):
+     - **Windows**: `agentpress-bridge-windows-amd64.exe` — double-click directly (defaults to `serve`) or run `.\agentpress-bridge-windows-amd64.exe serve`
+     - **macOS**: `agentpress-bridge-darwin-arm64` (Apple Silicon) or `amd64` — `chmod +x ./agentpress-bridge-darwin-arm64 && ./agentpress-bridge-darwin-arm64 serve`
+     - **Linux**: `agentpress-bridge-linux-amd64` — `chmod +x ./agentpress-bridge-linux-amd64 && ./agentpress-bridge-linux-amd64 serve`
+   - **Option B (Build from Source, Go 1.24+)**:
+     ```bash
+     # Build from source (Windows: -o ../dist/agentpress-bridge.exe)
+     cd bridge && go build -ldflags="-s -w" -o ../dist/agentpress-bridge . && cd ..
+     ./dist/agentpress-bridge serve
+     ```
+3. Enable **Local MCP Bridge** in the Chrome extension popup, paste the pairing token (or start with `--port` / `--token`), and click **Copy MCP JSON Config**.
+4. Paste into your MCP client (`http://127.0.0.1:9533/mcp` with `Authorization: Bearer <token>` — snippets for Antigravity, Cursor, WorkBuddy, Codex CLI, Claude Code, and Gemini CLI in [docs/EXTENSION_SETUP.md](docs/EXTENSION_SETUP.md)).
+5. Your agent now automates the full 5-step workflow via **11 draft-only MCP tools** (`press_status`, `press_list_options`, `press_check_compliance`, `press_open_studio`, `press_get_studio_draft`, `press_sync_studio_draft`, `wechat_save_draft`, `wechat_set_keyword_reply`, `wechat_open_editor`, `zhihu_save_draft`, `xhs_fill_note`).
 
-# 2. Run privacy & platform compliance checks
-python scripts/check_post.py posts/2026-01-hello-agentpress
+### Mode 2: Standalone Chrome Extension (Zero CLI / Web LLMs)
 
-# 3. Scaffold your own post
-python scripts/new_post.py 2026-02-my-post "Post Title" --type tech
+1. Load the Chrome extension above and click the **AgentPress** toolbar icon → **Open Multi-Platform Studio**.
+2. Paste 1 source Markdown in **Source & Import**, run the local rule splitter (or copy the AI adaptation prompt for any web LLM and paste back the JSON), confirm your visual theme & previews, and click **Fill Selected Draft Boxes**.
 
-# 4. (Optional) Configure .env with your WechatSync token, then check auth & push drafts
-cp .env.example .env
-python scripts/publish_drafts.py posts/2026-02-my-post --check-only
-python scripts/publish_drafts.py posts/2026-02-my-post
-```
+---
 
-For full Chinese documentation, platform rules, and setup notes, see [README.zh-CN.md](README.zh-CN.md).
+## Extensible Multi-Platform Architecture
+
+AgentPress currently ships with built-in adapters for **WeChat Official Account (`weixin`)**, **Zhihu (`zhihu`)**, and **Xiaohongshu (`xiaohongshu`)**, backed by a modular platform registry:
+- Register platform metadata & adaptation rules in [`extension/core/platforms.js`](extension/core/platforms.js);
+- Add a draft-only adapter under `extension/adapters/<id>.js` and bind it in [`extension/adapters/registry.js`](extension/adapters/registry.js);
+- Wire the platform's draft-sync branch in [`extension/studio/studio.js`](extension/studio/studio.js) (`executeDraftSyncForPlatforms`);
+- Declare minimal `host_permissions` in [`extension/manifest.json`](extension/manifest.json) and expose its draft tool in [`bridge/tools.go`](bridge/tools.go).
+
+See [README.zh-CN.md](README.zh-CN.md) and [docs/EXTENSION_SETUP.md](docs/EXTENSION_SETUP.md) for detailed Chinese documentation.
+
+---
 
 ## License
 
-[MIT](LICENSE) — Built by [Eric](https://github.com/ericperfect) (companion project to [MirrorBrain](https://github.com/ericperfect/MirrorBrain)).
+**[GNU GPL-3.0](LICENSE)** with explicit **Creator Content Non-Contagion Exemption**: all articles, images, cards, and drafts you create with AgentPress belong 100% to you and are never subject to GPL copyleft.
+
+Built by [Eric](https://github.com/ericperfect) (companion project to [MirrorBrain](https://github.com/ericperfect/MirrorBrain)).

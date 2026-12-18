@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>AgentPress 创作助手</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <img class="brand-icon" src="../icons/icon-48.png" alt="AgentPress" />
+        <div>
+          <div class="brand-title">AgentPress <span id="ver" class="ver">v0.2.0</span></div>
+          <div class="brand-sub">本地 1:1 多平台预览台 + 草稿助手（GPL-3.0）</div>
+        </div>
+      </div>
+      <div id="conn-pill" class="pill offline">MCP 未连</div>
+    </header>
+
+    <button id="btn-open-studio" class="btn-studio">
+      <span>🎨 打开 1:1 多平台创作预览台（零环境即用）</span>
+      <span class="arrow">→</span>
+    </button>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="head-left">
+          <h2>本地 MCP 桥接（可选接入 AI 客户端）</h2>
+        </div>
+        <label class="switch" title="开启后连接本机 127.0.0.1 Go 轻量桥">
+          <input id="toggle-mcp" type="checkbox" />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div id="conn-error" class="hint-err hidden">
+        <div id="conn-error-text" class="hint-err-text"></div>
+        <div class="hint-cmd-row">
+          <code id="conn-cmd-preview" class="hint-cmd-code"></code>
+          <button id="btn-copy-bridge-cmd" class="btn-mini-copy" type="button">复制启动命令</button>
+        </div>
+      </div>
+      <div class="field-row">
+        <label>Streamable HTTP MCP 地址（端口）</label>
+        <div class="port-row">
+          <span class="url-prefix">http://127.0.0.1:</span>
+          <input id="input-port" type="number" min="1024" max="65535" value="9533" />
+          <span class="url-prefix">/mcp</span>
+        </div>
+      </div>
+      <div class="field-row">
+        <label>Bearer Token（用于 Harness / Cursor / Antigravity）</label>
+        <div class="token-group">
+          <input id="input-token" type="text" placeholder="粘贴或生成本地 Token" />
+          <button id="btn-copy-token" class="btn-cyan">复制</button>
+          <button id="btn-regen-token" class="btn-ghost" title="重新生成随机 Token">换新</button>
+        </div>
+      </div>
+      <div class="field-actions">
+        <button id="btn-copy-mcp-json" class="btn-ghost">复制 MCP JSON 配置</button>
+        <button id="btn-save-conn" class="btn-primary">保存并重连</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>已接入平台登录态（仅存草稿 · 人工终审）</h2>
+        <button id="btn-refresh-auth" class="btn-ghost">刷新</button>
+      </div>
+      <div id="platform-list" class="platform-list"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>最近操作审计（仅存本机）</h2>
+        <button id="btn-clear-audit" class="btn-ghost">清空</button>
+      </div>
+      <ul id="audit-list" class="audit-list">
+        <li class="audit-empty">暂无操作记录</li>
+      </ul>
+    </section>
+
+    <footer class="footer">
+      <span>100% 本地回环 · 物理无自动发布</span>
+      <span>127.0.0.1</span>
+    </footer>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

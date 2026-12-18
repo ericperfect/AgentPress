@@ -3,7 +3,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<title>AgentPress Architecture</title>
+<title>AgentPress v0.2 Architecture</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
@@ -243,12 +243,12 @@
 
   <header class="header">
     <div class="title-block">
-      <div class="kicker"><span class="kicker-dot"></span>AGENTPRESS · AI CONTENT AUTOMATION PIPELINE</div>
-      <h1>一份源稿，<span>95% 自动化</span>直达多平台草稿箱</h1>
+      <div class="kicker"><span class="kicker-dot"></span>AGENTPRESS v0.2 · LOCAL-FIRST MULTI-PLATFORM STUDIO</div>
+      <h1>一份源稿，<span>1:1 终审</span>直达多平台草稿箱</h1>
     </div>
     <div class="header-meta">
-      <strong>AGENTS.md + Agent Skill + 纯标准库脚本 + WechatSync v2</strong><br/>
-      零 Playwright 依赖 · 本地 Cookie 不出境 · 人工终审铁律
+      <strong>Chrome MV3 扩展（零 Python / 零 Node）+ 可选 7MB 单文件 Go MCP 桥</strong><br/>
+      GNU GPL-3.0 · 仅监听 127.0.0.1 · 物理无自动发布 · Cookie 永不出本机
     </div>
   </header>
 
@@ -257,26 +257,26 @@
     <section class="stage">
       <div class="stage-head">
         <span class="stage-num">STEP 01</span>
-        <span class="stage-tag">SOURCE &amp; CONFIG</span>
+        <span class="stage-tag">ONE-SOURCE INPUT</span>
       </div>
-      <div class="stage-title">唯一源稿与规则底座</div>
-      <div class="stage-sub">改稿只改一份，换品牌只改一个 JSON</div>
+      <div class="stage-title">唯一源稿 · 三种入口</div>
+      <div class="stage-sub">写好一份源稿，支持零环境或本地 AI 直连</div>
       <div class="node-list">
         <div class="node cyan">
-          <div class="node-title">唯一内容真源 <code>source.md</code></div>
-          <div class="node-desc">按题材 --type tech / opensource / essay 一键建骨架</div>
+          <div class="node-title">浏览器本地规则拆分 <code>splitter.js</code></div>
+          <div class="node-desc">贴入 Markdown 即刻拆出多平台草稿与 3:4 卡片结构</div>
         </div>
         <div class="node cyan">
-          <div class="node-title">常驻写作宪法 <code>AGENTS.md</code></div>
-          <div class="node-desc">锁定品牌人设、文风红线、隐私切割与各端字数规则</div>
+          <div class="node-title">网页大模型提示词 <code>JSON Import</code></div>
+          <div class="node-desc">一键复制含完整规范的提示词，粘回 JSON 自动渲染</div>
         </div>
         <div class="node mint">
-          <div class="node-title">按需执行技能 <code>SKILL.md</code></div>
-          <div class="node-desc">渐进式披露 6 步 SOP，Cursor / Claude / Antigravity 通用</div>
+          <div class="node-title">Harness MCP 直连 <code>:9533/mcp</code></div>
+          <div class="node-desc">7MB 单文件 Go 桥，支持 Codex / Cursor / Antigravity / Claude Code</div>
         </div>
         <div class="node">
-          <div class="node-title">配置驱动品牌 <code>brand.json</code></div>
-          <div class="node-desc">集中管理名称、标语、头像、专栏与回复词</div>
+          <div class="node-title">AI 写作规范 <code>SKILL.md</code></div>
+          <div class="node-desc">11 个仅草稿 MCP 工具 + 5 步协作 SOP 开箱即懂</div>
         </div>
       </div>
     </section>
@@ -284,29 +284,29 @@
     <div class="arrow-col">→</div>
 
     <!-- Stage 2 -->
-    <section class="stage">
+    <section class="stage highlight">
       <div class="stage-head">
         <span class="stage-num">STEP 02</span>
-        <span class="stage-tag">AI ADAPTATION</span>
+        <span class="stage-tag">STUDIO 1:1 ENGINE</span>
       </div>
-      <div class="stage-title">AI 一鱼三吃智能派生</div>
-      <div class="stage-sub">按平台语境与风控规则自动差异化改写</div>
+      <div class="stage-title">三风格对比 &amp; 1:1 终审</div>
+      <div class="stage-sub">浏览器原生 Canvas 2D 渲染，本地看定不返工</div>
       <div class="node-list">
-        <div class="node cyan">
-          <div class="node-title">微信公众号 <code>wechat.md</code></div>
-          <div class="node-desc">1500–2300 字讲透，外链转纯文本 + 后台关键词引导</div>
-        </div>
-        <div class="node cyan">
-          <div class="node-title">知乎专栏+问答 <code>zhihu.md</code></div>
-          <div class="node-desc">保留可点 GitHub 链接，强化方案对比；随笔自动跳过</div>
-        </div>
-        <div class="node amber">
-          <div class="node-title">小红书卡片包 <code>xhs/</code></div>
-          <div class="node-desc">≤20 字标题 + 零网址零禁词文案 + 5 种暗黑版式 JSON</div>
-        </div>
         <div class="node mint">
-          <div class="node-title">开源周刊顺手包 <code>extra</code></div>
-          <div class="node-desc">自动生成阮一峰周刊与 HelloGitHub 自荐稿</div>
+          <div class="node-title">3 套高级主题同屏 <code>themes.js</code></div>
+          <div class="node-desc">赛博暗黑 / 极简苹果白 / 暖调杂志风 + 自定义配色透传</div>
+        </div>
+        <div class="node cyan">
+          <div class="node-title">双比例封面 + 3:4 卡片 <code>Canvas 2D</code></div>
+          <div class="node-desc">实时导出 1800×766 / 1600×900 封面与 5 种 1080×1440 卡片</div>
+        </div>
+        <div class="node cyan">
+          <div class="node-title">多平台真机版心 <code>Studio UI</code></div>
+          <div class="node-desc">390px 微信深浅色模拟 / 690px 知乎版心 / 小红书轮播预检</div>
+        </div>
+        <div class="node">
+          <div class="node-title">本地品牌与稿件箱 <code>storage</code></div>
+          <div class="node-desc">品牌头像、私有屏蔽词与多篇草稿全存本机 chrome.storage</div>
         </div>
       </div>
     </section>
@@ -314,29 +314,29 @@
     <div class="arrow-col">→</div>
 
     <!-- Stage 3 -->
-    <section class="stage highlight">
+    <section class="stage">
       <div class="stage-head">
         <span class="stage-num">STEP 03</span>
-        <span class="stage-tag">ZERO-DEP ENGINE</span>
+        <span class="stage-tag">COMPLIANCE GATE</span>
       </div>
-      <div class="stage-title">零依赖出图 + 红线质检</div>
-      <div class="stage-sub">纯 Python 标准库调本机 Chrome 无头渲染</div>
+      <div class="stage-title">全覆盖红线与隐私拦截</div>
+      <div class="stage-sub">正文、封面、摘要、HTML 与卡片全字段扫描</div>
       <div class="node-list">
-        <div class="node mint">
-          <div class="node-title">自动架构图 <code>assets/*.html</code></div>
-          <div class="node-desc">扫描目录内 HTML 架构图源码，自动渲染高清同名 PNG</div>
+        <div class="node amber">
+          <div class="node-title">小红书风控红线 <code>compliance</code></div>
+          <div class="node-desc">强拦 ≤20 字标题、网址域名与站外导流禁词（含全部卡片）</div>
         </div>
         <div class="node cyan">
-          <div class="node-title">双封面 + 3:4 卡片 <code>render</code></div>
-          <div class="node-desc">10 秒生成 2.35:1 / 16:9 封面 + 全套 1080×1440 卡片</div>
+          <div class="node-title">公众号与知乎规则 <code>adapter</code></div>
+          <div class="node-desc">拦截微信正文可点击外链；知乎话题严格对齐 3 个上限</div>
         </div>
         <div class="node amber">
-          <div class="node-title">隐私与合规拦截 <code>check</code></div>
-          <div class="node-desc">拦截小红书禁词、公众号外链与私有词表</div>
+          <div class="node-title">隐私与密钥防漏 <code>blocklist</code></div>
+          <div class="node-desc">拦截本机绝对路径、API 密钥特征与个人私有屏蔽词表</div>
         </div>
-        <div class="node">
-          <div class="node-title">一站式验收台 <code>preview.html</code></div>
-          <div class="node-desc">全图画廊 + 摘要/话题/纯净小红书正文复制</div>
+        <div class="node mint">
+          <div class="node-title">后台真实选项拉取 <code>list_options</code></div>
+          <div class="node-desc">实时拉取公众号合集、知乎专栏、小红书合集与活动</div>
         </div>
       </div>
     </section>
@@ -349,24 +349,24 @@
         <span class="stage-num">STEP 04</span>
         <span class="stage-tag">DRAFT-ONLY SYNC</span>
       </div>
-      <div class="stage-title">安全推草稿 + 15 秒终审</div>
-      <div class="stage-sub">复用本地浏览器登录态，绝不自动公开发布</div>
+      <div class="stage-title">安全填入所选草稿箱</div>
+      <div class="stage-sub">本地登录态直写，物理不含任何自动发布逻辑</div>
       <div class="node-list">
-        <div class="node mint">
-          <div class="node-title">推送前自动体检 <code>doctor</code></div>
-          <div class="node-desc">先检扩展与 Cookie，过期给直达登录页</div>
+        <div class="node cyan">
+          <div class="node-title">微信公众号草稿 <code>wechat.js</code></div>
+          <div class="node-desc">真内联暗黑样式、2.35:1 封面、摘要、原创、合集与留言</div>
         </div>
         <div class="node cyan">
-          <div class="node-title">公众号专属内联 <code>weixin</code></div>
-          <div class="node-desc">自动编译暗黑代码块与青色表头 HTML + 上传封面插图</div>
-        </div>
-        <div class="node cyan">
-          <div class="node-title">知乎草稿直达 <code>zhihu</code></div>
-          <div class="node-desc">正文与插图入草稿箱，附封面路径与话题</div>
+          <div class="node-title">知乎专栏草稿 <code>zhihu.js</code></div>
+          <div class="node-desc">MD5 + OSS 签名传 16:9 封面、Draft.js 表格、专栏与 3 话题</div>
         </div>
         <div class="node amber">
-          <div class="node-title">小红书原生图文 <code>image</code></div>
-          <div class="node-desc">避开长文白框，--open-xhs 一键开目录/网页</div>
+          <div class="node-title">小红书原生多图 <code>xhs_automator</code></div>
+          <div class="node-desc">target=image 注入 3:4 PNG、蓝标 #话题与设置，填完待人确认</div>
+        </div>
+        <div class="node mint">
+          <div class="node-title">可扩展平台注册 <code>registry.js</code></div>
+          <div class="node-desc">模块化适配器注册架构，按需扩展掘金 / CSDN / X 等平台</div>
         </div>
       </div>
     </section>
@@ -376,29 +376,29 @@
     <div class="guard-item">
       <div class="guard-check">✓</div>
       <div class="guard-text">
-        <strong>零外部 Python 依赖</strong>
-        <span>纯 Python 3.11+ 标准库 + 本机 Chrome</span>
+        <strong>0 Python / 0 Node 独立可用</strong>
+        <span>纯 Chrome MV3 扩展 + Canvas 2D，30 秒开箱</span>
       </div>
     </div>
     <div class="guard-item">
       <div class="guard-check">✓</div>
       <div class="guard-text">
-        <strong>账号 Cookie 永不出本机</strong>
-        <span>WechatSync 本地 WebSocket 桥接复用登录态</span>
+        <strong>127.0.0.1 双向强认证</strong>
+        <span>Bearer Token + 拒绝非扩展网页 Origin（防 CSWSH）</span>
       </div>
     </div>
     <div class="guard-item">
       <div class="guard-check">✓</div>
       <div class="guard-text">
-        <strong>隐私与公司身份硬隔离</strong>
-        <span>.env 与 .privacy-blocklist.txt 永不入 Git</span>
+        <strong>Cookie 与隐私词永不出本机</strong>
+        <span>零远端服务器、最小域名权限、绝不申请 &lt;all_urls&gt;</span>
       </div>
     </div>
     <div class="guard-item">
       <div class="guard-check">✓</div>
       <div class="guard-text">
-        <strong>人工终审铁律</strong>
-        <span>只推草稿箱与安全演练，最终发布由人点发</span>
+        <strong>物理仅存草稿 · 人工点发布</strong>
+        <span>单测与代码级移除全部自动发布 API，掌控权归创作者</span>
       </div>
     </div>
   </footer>

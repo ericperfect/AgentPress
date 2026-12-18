@@ -6,7 +6,10 @@
 cookies.json
 *.cookie
 
-# Temporary & local preview artifacts
+# Temporary & local build/preview artifacts
+dist/
+.venv/
+.pytest_cache/
 posts/*/preview.html
 posts/*/.tmp-*
 __pycache__/

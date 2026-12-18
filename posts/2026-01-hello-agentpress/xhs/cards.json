@@ -1,80 +1,115 @@
 {
-  "kicker": "AGENTPRESS · AI WORKFLOW",
-  "post_type": "tech",
-  "xhs_title": "开源了我的AI多平台发文工作流",
-  "wechat_summary": "一份 Markdown 源稿，纯标准库 10 秒渲染全套暗黑卡片与封面，质检并自动推送多平台草稿箱。",
-  "wechat_collection": "AI 实战",
-  "zhihu_topics": [
-    "人工智能",
-    "效率工具",
-    "开源项目",
-    "独立开发",
-    "自媒体运营"
+  "themeId": "cyber-dark",
+  "targetPlatforms": [
+    "weixin",
+    "zhihu",
+    "xiaohongshu"
   ],
-  "covers": {
+  "cover": {
     "badge": "OPEN SOURCE · AGENTPRESS",
-    "title": "一份源稿，全自动<hl>一鱼三吃</hl>",
-    "subtitle": "AI Skill + 零依赖暗黑出图 + 隐私合规质检 + 多端草稿箱同步",
-    "footer_tag": "开源内容自动化工作台"
+    "title": "一份源稿，纯本地 <hl>1:1 终审</hl><br>直达多平台草稿箱",
+    "subtitle": "零 Python / 零 Node 扩展 + 7MB Go MCP 桥 + 三风格对比出图",
+    "footer_tag": "纯本地多平台创作终审台"
   },
-  "cards": [
-    {
-      "type": "cover",
-      "eyebrow": "OPEN SOURCE · AI WORKFLOW",
-      "title": "开源我的 <hl>AI 发文流</hl><br>10 秒搞定三端资产",
-      "subtitle": "把排版、切图、风控排查和传草稿箱交给本地脚本，创作者只专注写好一份源稿",
-      "pills": [
-        "零 Playwright 依赖",
-        "暗黑卡片引擎",
-        "只推草稿防误发"
-      ],
-      "metrics": [
-        {
-          "value": "0 依赖",
-          "label": "纯 Python 标准库"
-        },
-        {
-          "value": "10 秒",
-          "label": "封面卡片全渲染"
-        },
-        {
-          "value": "15 秒",
-          "label": "人工终审点发布"
-        }
-      ]
-    },
-    {
-      "type": "bullets",
-      "title": "<hl>AgentPress</hl> 帮你省掉哪 3 件事？",
-      "lead": "不靠脆弱爬虫，每一步都本地可控、透明、可复现",
-      "items": [
-        {
-          "num": "01",
-          "title": "AI 规则 + Skill 规范派生",
-          "desc": "改一份源稿，按不同平台字数与外链规则自动生成专属版本"
-        },
-        {
-          "num": "02",
-          "title": "无头出图 + 强合规质检",
-          "desc": "直接调本机浏览器输出暗黑卡片与封面，发布前自动拦禁词和隐私词"
-        },
-        {
-          "num": "03",
-          "title": "本地桥接推送草稿箱",
-          "desc": "推送前自动体检登录态，只存草稿不自动公开发布，安心可控"
-        }
-      ],
-      "callout": "改一个 brand.json 配置文件，30 秒就能换成你自己的品牌名、标语和头像。"
-    },
-    {
-      "type": "ending",
-      "title": "把精力留给<hl>真正的思考</hl>",
-      "summary": [
-        "纯本地开源（MIT），不依赖收费排版 SaaS 或脆弱网页爬虫",
-        "完整内置 5 种 3:4 卡片版式、双比例封面与合规隐私拦截器",
-        "项目名 AgentPress 已开源，欢迎独立创作者按需魔改"
-      ],
-      "question": "你做多平台内容分发时，最耗时间的是哪一步？评论区聊聊"
-    }
-  ]
+  "wechat": {
+    "title": "用 AgentPress 搭建纯本地 1:1 多平台创作与草稿终审台",
+    "author": "AgentPress",
+    "digest": "无需 Python 或 Node，纯本地 Chrome 扩展 + 7MB Go MCP 桥，一站式完成多平台适配、1:1 终审与仅草稿同步。",
+    "collection": "",
+    "original": true,
+    "openComment": true,
+    "sourceUrl": "",
+    "markdown": "写完一篇技术文章后，真正让人放弃更新的往往不是写作本身，而是接下来 1 小时的机械劳动：给公众号调内联样式、把外链剥成文末纯文本、给知乎单独补 16:9 封面与话题、给小红书裁 3:4 竖图并逐字排查限流禁词。\n\n**AgentPress** 是一套 **GNU GPL-3.0** 开源、纯本地运行的 1:1 多平台创作终审台与草稿箱助手（Chrome MV3 扩展 + 可选 7MB 单文件 Go MCP 桥），无需安装 Python、Node.js 或 Playwright。\n\n## 核心工作流对比\n\n| 阶段 | 传统手工多端发稿 | AgentPress 本地闭环 |\n| :--- | :--- | :--- |\n| **一源多端** | 手动复制粘贴改多遍 | 写 1 份源稿，支持本地规则拆分、网页 AI 导入或 MCP 直推 |\n| **封面与卡片** | 开设计工具逐张改字 | 浏览器原生 Canvas 2D，同屏对比 3 套主题导出双封面与 3:4 卡片 |\n| **终审与合规** | 推完切后台肉眼排雷 | 1:1 仿真版心终审，自动拦小红书禁词、公众号外链与私有隐私词 |\n| **多端推草稿** | 逐后台传图选合集 | 一键填入所选草稿箱，物理无自动发布，最终发表由人点击 |\n\n---\n\n**参考地址（纯文本，可复制浏览器打开）**\n\n- AgentPress 开源仓库：`https://github.com/ericperfect/AgentPress`\n\n> 仓库地址可在公众号后台回复 **`GitHub`** 获取直达链接。"
+  },
+  "zhihu": {
+    "title": "我是如何用纯前端 Chrome MV3 + 7MB Go MCP 桥搭建本地 1:1 多平台终审台的？",
+    "column": "",
+    "disclaimer": "",
+    "topics": [
+      "人工智能",
+      "效率工具",
+      "开源项目"
+    ],
+    "markdown": "对于兼职写技术内容的开发者来说，多平台同步最大的摩擦点并不是写不出来，而是写完之后长达 1 小时的排版、切图、风控排查与后台返工。\n\n**AgentPress**（GNU GPL-3.0 开源：[https://github.com/ericperfect/AgentPress](https://github.com/ericperfect/AgentPress)）是一套 100% 本地闭环的多平台创作终审台与草稿箱助手，当前内置微信公众号、知乎专栏与小红书图文。\n\n| 维度 | 重型爬虫 / 云端排版 | AgentPress v0.2 |\n| :--- | :--- | :--- |\n| **本地依赖** | 需装数百 MB 浏览器内核 | 独立模式 0 Python / 0 Node；MCP 桥仅 7MB 单文件 Go |\n| **账号安全** | 数据经第三方云端 | 100% 本机回环，最小域名权限，物理无自动发布 |\n| **合规防御** | 人工肉眼排查 | 封面、正文、HTML 与卡片全字段实时拦截 |\n\n> 项目已开源（GNU GPL-3.0，创作者产出 100% 豁免不传染）：[https://github.com/ericperfect/AgentPress](https://github.com/ericperfect/AgentPress)。"
+  },
+  "xhs": {
+    "title": "开源我的本地多平台1比1终审台",
+    "body": "写完一篇技术笔记，排版、做封面、切小红书卡片、排查限流词，推完草稿还得逐个后台返工，折腾下来比写稿还累。\n\n干脆把整套纯本地创作台整理开源了，名叫 AgentPress：\n\n1. 装个 Chrome 扩展就能用，不装 Python 也不装 Node，贴入一份源稿自动拆出多端草稿\n2. 内置赛博暗黑、极简苹果白、暖调杂志风 3 套主题，浏览器原生导出双比例封面和 3:4 高清卡片\n3. 发前自动拦截限流禁词、超长标题、本机路径和私有隐私词表，红灯直接拦住\n4. 物理只存草稿箱不自动点发布，也配了 7MB 单文件本地 MCP 桥方便接入 AI 工具\n\n品牌名、头像和私有屏蔽词全保存在你自己的浏览器本地，随时一键切换。\n\n你做多平台内容同步时，最耗精力的是哪一步？评论区聊聊",
+    "tags": [
+      "AI工具",
+      "效率工具",
+      "独立开发",
+      "程序员",
+      "自媒体运营",
+      "开源项目"
+    ],
+    "collection": "",
+    "original": true,
+    "contentDeclaration": "",
+    "location": "",
+    "activity": "",
+    "allowCopy": true,
+    "mode": "fill_only",
+    "cards": [
+      {
+        "type": "cover",
+        "eyebrow": "OPEN SOURCE · AGENTPRESS",
+        "title": "开源我的 <hl>本地终审台</hl><br>一份源稿直达多端草稿",
+        "subtitle": "零 Python、零 Node 浏览器扩展，同屏对比三套风格并安全填入草稿箱",
+        "pills": [
+          "零本地运行环境",
+          "Canvas 三风格出图",
+          "只存草稿防误发"
+        ],
+        "metrics": [
+          {
+            "value": "0 依赖",
+            "label": "纯浏览器即可跑"
+          },
+          {
+            "value": "3 风格",
+            "label": "暗黑/极简/杂志"
+          },
+          {
+            "value": "100%",
+            "label": "数据留在本机"
+          }
+        ]
+      },
+      {
+        "type": "bullets",
+        "title": "<hl>AgentPress</hl> 帮你省掉哪 3 件事？",
+        "lead": "不靠脆弱爬虫，每一步都在本机浏览器里透明可控",
+        "items": [
+          {
+            "num": "01",
+            "title": "一源多端智能适配",
+            "desc": "改一份源稿，支持本地规则拆分、网页大模型导入或本地 MCP 直推"
+          },
+          {
+            "num": "02",
+            "title": "1:1 仿真终审 + 强拦截",
+            "desc": "实时导出双封面与 3:4 卡片，发前自动拦禁词、外链和私有隐私词"
+          },
+          {
+            "num": "03",
+            "title": "物理仅存草稿防误发",
+            "desc": "复用本地登录态填入所选草稿箱，绝不自动公开发布，掌控权归自己"
+          }
+        ],
+        "callout": "打开扩展顶部品牌设置，30 秒就能换成你自己的头像、简介与私有屏蔽词。"
+      },
+      {
+        "type": "ending",
+        "title": "把精力留给<hl>真正的思考</hl>",
+        "summary": [
+          "纯本地开源（GPL-3.0），创作者产出 100% 归本人所有不传染",
+          "内置 3 套视觉主题、5 种 3:4 卡片版式与 11 个仅草稿 MCP 工具",
+          "项目名 AgentPress 已开源，欢迎独立创作者按需扩展更多平台"
+        ],
+        "question": "你做多平台内容分发时，最耗时间的是哪一步？评论区聊聊"
+      }
+    ]
+  },
+  "platforms": {}
 }
