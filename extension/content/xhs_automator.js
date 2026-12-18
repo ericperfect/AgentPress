@@ -298,77 +298,139 @@
       if (checkbox) return Boolean(checkbox.checked);
       const aria = switchEl.getAttribute("aria-checked");
       if (aria !== null) return aria === "true";
-      return /checked|active|on|open/i.test(switchEl.className || "");
+      const cls = switchEl.className || "";
+      return !/\bunchecked\b/i.test(cls) && /\b(checked|is-checked|active|on|open)\b/i.test(cls);
     };
 
-    if (isChecked() !== targetState) {
-      row.scrollIntoView({ behavior: "instant", block: "center" });
-      await sleep(120);
-      const clickTarget =
-        switchEl.querySelector('.d-switch-simulator, [class*="simulator"], [class*="core"], input[type="checkbox"]') ||
-        switchEl;
-      clickTarget.click();
-      await humanWait(600, 900);
-      // Handle optional confirmation modal (e.g. 原创声明 agreement popup rendered inside #d-portal)
+    const findOriginalModal = () => {
+      const specific = Array.from(
+        document.querySelectorAll('.originalContainer, .d-modal, [role="dialog"], [class*="modal-content"]')
+      );
       const portalEl = document.getElementById("d-portal");
-      const modalCandidates = [
-        ...(portalEl ? [...Array.from(portalEl.querySelectorAll("div")), portalEl] : []),
-        ...Array.from(
-          document.querySelectorAll('[role="dialog"], .d-modal, [class*="modal"], [class*="dialog"], [class*="drawer"]')
-        ),
+      const candidates = [
+        ...specific,
+        ...(portalEl ? Array.from(portalEl.querySelectorAll("div")) : []),
       ];
-      const modal = modalCandidates.find((m) => {
+      return candidates.find((m) => {
         if (!m || !isVisible(m)) return false;
         const r = m.getBoundingClientRect();
         return r.width > 180 && r.height > 80 && /原创|声明|同意|协议/.test(m.textContent || "");
       });
+    };
+
+    const diag = { triedSwitch: [], modalFound: false, boxTicked: false, confirmClicked: false };
+
+    if (isChecked() !== targetState) {
+      row.scrollIntoView({ behavior: "instant", block: "center" });
+      await sleep(150);
+
+      // Delight UI places decorative .d-switch-simulator before <input type="checkbox"> (which actually
+      // owns the click/change listener on top via opacity:0 overlay). Always try <input> first, then
+      // switch root, then simulator — stopping as soon as state flips OR the agreement modal opens.
+      const simEl = switchEl.querySelector('.d-switch-simulator, [class*="simulator"], [class*="core"]');
+      const switchTargets = [];
+      for (const el of [checkbox, switchEl, simEl]) {
+        if (el && !switchTargets.includes(el)) switchTargets.push(el);
+      }
+
+      let modal = null;
+      for (const target of switchTargets) {
+        diag.triedSwitch.push(target.tagName + (target.className ? `.${String(target.className).trim().split(/\s+/)[0]}` : ""));
+        target.click();
+        for (let w = 0; w < 6; w++) {
+          await sleep(160);
+          modal = findOriginalModal();
+          if (modal || isChecked() === targetState) break;
+        }
+        if (modal || isChecked() === targetState) break;
+      }
+
       if (modal) {
+        diag.modalFound = true;
+        const isBtnDisabled = (btn) =>
+          !btn ||
+          Boolean(btn.disabled) ||
+          btn.getAttribute("aria-disabled") === "true" ||
+          btn.classList.contains("disabled") ||
+          btn.classList.contains("d-button-disabled") ||
+          btn.classList.contains("is-disabled");
+
+        const findConfirmBtn = (requireEnabled = true) => {
+          const labels = ["声明原创", "确认声明", "同意并声明", "确定", "确认"];
+          for (const txt of labels) {
+            const direct = findElementsByExactOrPartialText(txt, modal, "button, [role='button']").find(
+              (b) => isVisible(b) && (!requireEnabled || !isBtnDisabled(b))
+            );
+            if (direct) return direct;
+            const nested = findElementsByExactOrPartialText(txt, modal, "div, span").find((el) => {
+              const btn = el.closest("button, [role='button']");
+              return isVisible(el) && btn && (!requireEnabled || !isBtnDisabled(btn));
+            });
+            if (nested) return nested.closest("button, [role='button']") || nested;
+          }
+          return null;
+        };
+
         const checkboxWrap =
-          modal.querySelector(".originalContainer .d-checkbox, .d-checkbox, [role='checkbox']") ||
-          findElementsByExactOrPartialText("我已阅读", modal, "label, div, span").find(isVisible)?.closest(".d-checkbox, label, div");
+          modal.querySelector(".d-checkbox, [role='checkbox']") ||
+          findElementsByExactOrPartialText("我已阅读", modal, "label, div, span")
+            .find(isVisible)
+            ?.closest(".d-checkbox, label, div");
         const simulator = checkboxWrap?.querySelector(".d-checkbox-simulator, [class*='simulator']");
         const innerInput =
           checkboxWrap?.querySelector('input[type="checkbox"]') ||
           modal.querySelector('input[type="checkbox"]');
+
         const isBoxTicked = () => {
-          if (innerInput) return Boolean(innerInput.checked);
-          const cls = `${checkboxWrap?.className || ""} ${simulator?.className || ""}`;
-          return !/\bunchecked\b/i.test(cls) && /\b(checked|is-checked|active|selected)\b/i.test(cls);
-        };
-        if ((simulator || checkboxWrap || innerInput) && !isBoxTicked()) {
-          (simulator || checkboxWrap || innerInput).click();
-          await humanWait(260, 420);
-          if (!isBoxTicked() && innerInput) {
-            innerInput.click();
-            await humanWait(220, 360);
+          if (findConfirmBtn(true)) return true;
+          if (innerInput?.checked) return true;
+          if (simulator) {
+            const sCls = simulator.className || "";
+            if (!/\bunchecked\b/i.test(sCls)) return true;
           }
+          const wCls = checkboxWrap?.className || "";
+          return !/\bunchecked\b/i.test(wCls) && /\b(checked|is-checked|active|selected)\b/i.test(wCls);
+        };
+
+        // Same Delight UI order: try real <input type="checkbox"> first, then wrapper, then simulator
+        const tickTargets = [];
+        for (const el of [innerInput, checkboxWrap, simulator]) {
+          if (el && !tickTargets.includes(el)) tickTargets.push(el);
         }
-        const findEnabledBtn = (txt) =>
-          findElementsByExactOrPartialText(txt, modal, "button, [role='button']").find(
-            (b) => isVisible(b) && !b.disabled && !/\bdisabled\b/i.test(b.className || "")
-          ) ||
-          findElementsByExactOrPartialText(txt, modal, "div, span").find((el) => {
-            const btn = el.closest("button, [role='button']");
-            return isVisible(el) && btn && !btn.disabled && !/\bdisabled\b/i.test(btn.className || "");
-          });
-        const confirmBtn =
-          findEnabledBtn("声明原创") ||
-          findEnabledBtn("确认声明") ||
-          findEnabledBtn("同意并声明") ||
-          findEnabledBtn("确定") ||
-          findEnabledBtn("确认");
+        for (const target of tickTargets) {
+          if (isBoxTicked()) break;
+          target.click();
+          await humanWait(260, 400);
+          if (isBoxTicked()) break;
+        }
+        diag.boxTicked = isBoxTicked();
+
+        // Wait briefly for Vue reactivity to remove `disabled` from the confirm button
+        let confirmBtn = null;
+        for (let btnTry = 0; btnTry < 8 && !confirmBtn; btnTry++) {
+          confirmBtn = findConfirmBtn(true);
+          if (!confirmBtn) await sleep(150);
+        }
+
         if (confirmBtn) {
-          (confirmBtn.closest("button, [role='button']") || confirmBtn).click();
-          await humanWait(500, 750);
+          confirmBtn.click();
+          diag.confirmClicked = true;
+          await humanWait(650, 900);
         } else {
           // Dismiss stray modal cleanly so it never blocks downstream controls
-          const closeBtn = modal.querySelector('[class*="close"], button[aria-label*="关闭"], .d-modal-close');
+          const modalRoot = modal.closest(".d-modal, .d-modal-mask") || modal;
+          const closeBtn = modalRoot.querySelector('.d-modal-close, [class*="close"], button[aria-label*="关闭"]');
           if (closeBtn) closeBtn.click();
           await sleep(250);
         }
       }
     }
-    return { ok: true, state: isChecked() };
+    const finalState = isChecked();
+    return {
+      ok: finalState === targetState,
+      state: finalState,
+      ...(finalState !== targetState ? { reason: `「${labelText}」开关未能切换为 ${targetState}`, diag } : {}),
+    };
   }
 
   function findRowDropdownTrigger(row, labelText) {

@@ -563,7 +563,7 @@ function createEmptyDraftShell() {
       body: "",
       tags: [],
       collection: "",
-      original: false,
+      original: true,
       contentDeclaration: "",
       location: "",
       activity: "",
