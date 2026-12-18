@@ -234,6 +234,7 @@ export async function renderXhsCardCanvas({
   kicker = "AGENTPRESS · AI WORKFLOW",
   brand = {},
   avatarSrc = "",
+  imageMap = {},
 }) {
   const W = 1080;
   const H = 1440;
@@ -288,6 +289,8 @@ export async function renderXhsCardCanvas({
   let ctype = "bullets";
   if (["cover", "hero", "title"].includes(rawType)) {
     ctype = "cover";
+  } else if (["showcase", "image", "screenshot", "visual", "demo"].includes(rawType)) {
+    ctype = "showcase";
   } else if (["compare", "comparison", "vs", "diff", "table"].includes(rawType)) {
     ctype = "compare";
   } else if (["code", "terminal", "snippet", "command"].includes(rawType)) {
@@ -295,7 +298,9 @@ export async function renderXhsCardCanvas({
   } else if (["ending", "summary", "outro", "conclusion", "cta"].includes(rawType)) {
     ctype = "ending";
   } else if (["bullets", "points", "list", "steps", "tips", "highlights", "features", ""].includes(rawType)) {
-    ctype = "bullets";
+    ctype = card.image ? "showcase" : "bullets";
+  } else if (card.image) {
+    ctype = "showcase";
   } else if (card.code) {
     ctype = "code";
   } else if (card.old_items || card.new_items || card.rows) {
@@ -646,6 +651,128 @@ export async function renderXhsCardCanvas({
           accentGrad,
           accentAmber: c.amber,
         });
+      });
+    }
+  } else if (ctype === "showcase") {
+    let y = bodyTop + 10;
+    const tRes = drawRichText(ctx, card.title || "产品效果实拍", PAD_X, y, INNER_W, {
+      font: `800 50px ${FONT_SANS}`,
+      lineHeight: 66,
+      color: c.textPrimary,
+      accentGrad,
+      accentAmber: c.amber,
+    });
+    y += tRes.height + 14;
+
+    if (cardLead) {
+      const lRes = drawRichText(ctx, cardLead, PAD_X, y, INNER_W, {
+        font: `400 26px ${FONT_SANS}`,
+        lineHeight: 40,
+        color: c.textSoft,
+        accentGrad,
+        accentAmber: c.amber,
+      });
+      y += lRes.height + 24;
+    } else {
+      y += 12;
+    }
+
+    const rawImgKey = String(card.image || "").trim();
+    const normImgKey = rawImgKey.replace(/^\.\//, "");
+    const resolvedImgSrc = imageMap[rawImgKey] || imageMap[normImgKey] || rawImgKey;
+    const showcaseImg = resolvedImgSrc ? await loadImage(resolvedImgSrc) : null;
+
+    const hasNotes = Array.isArray(card.notes) && card.notes.length > 0;
+    const hasCallout = Boolean(card.callout);
+    const reservedBottom = hasNotes ? 196 : hasCallout ? 116 : 24;
+    const maxFrameH = Math.max(360, Math.min(640, bodyBottom - y - reservedBottom));
+    const headerH = 46;
+    const padImg = 10;
+    const availW = INNER_W - padImg * 2;
+    const availH = maxFrameH - headerH - padImg * 2;
+
+    let drawW = availW;
+    let drawH = Math.min(availH, Math.round(availW / 1.67));
+    if (showcaseImg && showcaseImg.naturalWidth > 0 && showcaseImg.naturalHeight > 0) {
+      const aspect = showcaseImg.naturalWidth / showcaseImg.naturalHeight;
+      drawW = availW;
+      drawH = Math.round(drawW / aspect);
+      if (drawH > availH) {
+        drawH = availH;
+        drawW = Math.round(drawH * aspect);
+      }
+    }
+    const frameH = headerH + drawH + padImg * 2;
+
+    // Elevated window frame
+    fillRoundRect(ctx, PAD_X, y, INNER_W, frameH, 22, c.termBg, c.accentBorder, 1.4);
+    fillRoundRect(ctx, PAD_X + 1, y + 1, INNER_W - 2, headerH, 20, c.termHeaderBg, null);
+
+    ["#FF5F56", "#FFBD2E", "#27C93F"].forEach((col, i) => {
+      ctx.beginPath();
+      ctx.arc(PAD_X + 28 + i * 22, y + headerH / 2, 6.5, 0, Math.PI * 2);
+      ctx.fillStyle = col;
+      ctx.fill();
+    });
+    ctx.font = `500 18px ${FONT_MONO}`;
+    ctx.fillStyle = "#94A3B8";
+    ctx.textAlign = "right";
+    ctx.fillText(card.image_label || card.badge || "AgentPress · Live Showcase", W - PAD_X - 22, y + 14);
+    ctx.textAlign = "left";
+
+    const imgX = PAD_X + Math.round((INNER_W - drawW) / 2);
+    const imgY = y + headerH + padImg;
+    if (showcaseImg) {
+      ctx.save();
+      roundRectPath(ctx, imgX, imgY, drawW, drawH, 12);
+      ctx.clip();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(showcaseImg, imgX, imgY, drawW, drawH);
+      ctx.restore();
+      ctx.save();
+      roundRectPath(ctx, imgX, imgY, drawW, drawH, 12);
+      ctx.strokeStyle = c.surfaceBorder;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      fillRoundRect(ctx, imgX, imgY, drawW, drawH, 12, c.surface, c.surfaceBorder, 1);
+      ctx.font = `500 24px ${FONT_SANS}`;
+      ctx.fillStyle = c.textMuted;
+      ctx.textAlign = "center";
+      ctx.fillText(rawImgKey ? `待加载配图：${rawImgKey}` : "未配置 showcase.image", imgX + drawW / 2, imgY + drawH / 2 - 12);
+      ctx.textAlign = "left";
+    }
+    y += frameH + 24;
+
+    if (hasNotes) {
+      const cols = Math.min(2, card.notes.length);
+      const gap = 18;
+      const nw = (INNER_W - gap * (cols - 1)) / cols;
+      const noteH = Math.min(168, Math.max(134, bodyBottom - y - 10));
+      card.notes.slice(0, 2).forEach((note, i) => {
+        const nx = PAD_X + i * (nw + gap);
+        fillRoundRect(ctx, nx, y, nw, noteH, 20, c.surface, c.surfaceBorder, 1.2);
+        ctx.font = `700 24px ${FONT_SANS}`;
+        ctx.fillStyle = c.accent;
+        ctx.fillText(note.title || "", nx + 24, y + 22);
+        drawRichText(ctx, note.desc || "", nx + 24, y + 62, nw - 48, {
+          font: `400 21px ${FONT_SANS}`,
+          lineHeight: 33,
+          color: c.textSoft,
+          accentGrad,
+          accentAmber: c.amber,
+        });
+      });
+    } else if (hasCallout) {
+      fillRoundRect(ctx, PAD_X, y, INNER_W, 88, 18, c.accentSoft, c.accentBorder, 1.2);
+      drawRichText(ctx, card.callout, PAD_X + 26, y + 24, INNER_W - 52, {
+        font: `600 24px ${FONT_SANS}`,
+        lineHeight: 38,
+        color: c.textPrimary,
+        accentGrad,
+        accentAmber: c.amber,
       });
     }
   } else if (ctype === "ending") {

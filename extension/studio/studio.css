@@ -11,6 +11,12 @@
   --mint: #00f0b5;
 }
 
+html, body {
+  width: 100%;
+  max-width: 100vw;
+  overflow: hidden;
+}
+
 body {
   background: var(--bg);
   color: var(--text);
@@ -19,25 +25,38 @@ body {
   height: 100vh;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
 }
 
 .topbar {
   height: 56px;
-  padding: 0 18px;
+  padding: 0 16px;
   background: #0b111c;
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 10px;
   flex-shrink: 0;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
+.topbar::-webkit-scrollbar { display: none; }
 
 .tb-left, .tb-right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 1460px) {
+  .topbar { padding: 0 10px; gap: 6px; }
+  .tb-left, .tb-right { gap: 6px; }
+  .tb-name { font-size: 14px; margin-right: 4px; }
+  .tab { padding: 5px 9px; font-size: 12px; }
+  .topbar button { padding: 6px 9px; font-size: 12px; }
 }
 
 .tb-logo {
@@ -404,7 +423,7 @@ button {
 
 .split-panel.active {
   display: grid;
-  grid-template-columns: minmax(430px, 46%) 1fr;
+  grid-template-columns: minmax(380px, 46%) minmax(0, 1fr);
 }
 
 .editor-col {
@@ -414,7 +433,9 @@ button {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .preview-col {
@@ -423,7 +444,9 @@ button {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .section-bar, .preview-toolbar, .field-head {
@@ -431,6 +454,19 @@ button {
   justify-content: space-between;
   align-items: center;
   gap: 10px;
+  min-width: 0;
+}
+
+.preview-toolbar {
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.preview-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .section-bar h2 { font-size: 15px; color: #fff; }
@@ -516,16 +552,31 @@ input:focus, select:focus, textarea:focus {
 }
 
 /* ===== 1:1 WeChat Mobile Frame (390px) ===== */
+#panel-wechat .preview-col {
+  overflow: hidden;
+}
+
 .phone-stage {
   display: flex;
   justify-content: center;
   align-items: flex-start;
   padding: 6px 0 24px;
+  min-width: 0;
+}
+
+#panel-wechat .phone-stage {
+  flex: 1;
+  min-height: 0;
+  align-items: center;
+  padding: 4px 0 8px;
+  overflow: auto;
 }
 
 .wx-phone {
   width: 394px;
-  min-height: 740px;
+  height: 760px;
+  max-width: 100%;
+  flex-shrink: 0;
   border-radius: 34px;
   border: 8px solid #1e293b;
   background: #ffffff;
@@ -558,12 +609,38 @@ input:focus, select:focus, textarea:focus {
   font-size: 11.5px;
   font-weight: 600;
   color: #334155;
+  flex-shrink: 0;
 }
 
 .wx-scroll {
-  padding: 16px 18px 28px;
+  flex: 1;
+  min-height: 0;
+  padding: 16px 16px 28px;
   overflow-y: auto;
-  max-height: 760px;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
+}
+.wx-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+.wx-scroll::-webkit-scrollbar-track { background: transparent; }
+.wx-scroll::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 999px; }
+.wx-scroll::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
+
+.wx-article-body {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+.wx-article-body img {
+  max-width: 100% !important;
+  height: auto !important;
+  display: block;
+  margin: 14px auto;
+  border-radius: 8px;
+}
+.wx-article-body pre {
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .wx-share-card {
@@ -621,16 +698,18 @@ input:focus, select:focus, textarea:focus {
 .zhihu-author-name { font-size: 14px; font-weight: 600; color: #121212; }
 .zhihu-col-sub { font-size: 12px; color: #8590a6; }
 
-.zhihu-body { font-size: 15.5px; line-height: 1.8; color: #191b1f; }
+.zhihu-body { font-size: 15.5px; line-height: 1.8; color: #191b1f; min-width: 0; overflow-wrap: break-word; }
+.zhihu-body figure { margin: 18px 0; text-align: center; }
+.zhihu-body img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 8px; }
 .zhihu-body h2 { font-size: 19px; margin: 24px 0 12px; font-weight: 700; }
 .zhihu-body h3 { font-size: 16.5px; margin: 18px 0 8px; font-weight: 700; }
 .zhihu-body p { margin-bottom: 14px; }
 .zhihu-body a { color: #175199; text-decoration: none; border-bottom: 1px solid rgba(23, 81, 153, 0.35); }
 .zhihu-body blockquote { border-left: 3px solid #d3d3d3; padding: 4px 14px; color: #646464; margin: 14px 0; }
-.zhihu-body pre { background: #f6f6f6; padding: 12px 14px; border-radius: 6px; overflow-x: auto; font-family: "Cascadia Mono", Consolas, monospace; font-size: 13px; margin: 14px 0; }
+.zhihu-body pre { background: #f6f6f6; padding: 12px 14px; border-radius: 6px; overflow-x: auto; font-family: "Cascadia Mono", Consolas, monospace; font-size: 13px; margin: 14px 0; max-width: 100%; }
 .zhihu-body code { background: #f3f4f6; padding: 1px 5px; border-radius: 4px; font-family: "Cascadia Mono", Consolas, monospace; font-size: 13px; }
 .zhihu-body table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
-.zhihu-body th, .zhihu-body td { border: 1px solid #e5e7eb; padding: 8px 10px; text-align: left; }
+.zhihu-body th, .zhihu-body td { border: 1px solid #e5e7eb; padding: 8px 10px; text-align: left; word-break: break-word; }
 .zhihu-body th:first-child, .zhihu-body td:first-child { white-space: nowrap; }
 .zhihu-body th { background: #f8fafc; font-weight: 600; }
 .zhihu-body ul, .zhihu-body ol { padding-left: 22px; margin-bottom: 14px; }
@@ -641,6 +720,7 @@ input:focus, select:focus, textarea:focus {
 /* ===== 1:1 Xiaohongshu Mobile Frame ===== */
 .xhs-phone {
   width: 390px;
+  max-width: 100%;
   border-radius: 34px;
   border: 8px solid #1e293b;
   background: #ffffff;

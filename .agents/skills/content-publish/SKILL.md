@@ -96,11 +96,12 @@ description: >-
 调用 `press_check_compliance`（传入 `target_platforms`、`cover`、`wechat_*`、`zhihu_*`、`xhs_*` 及 `cards`），确认返回 `passed: true` 且 `errorCount === 0`。若存在任意 `ERROR`（如小红书标题超 20 字、包含网址/禁词、公众号正文含可点击外链、封面或卡片命中本机路径/密钥/私有隐私词表），必须先修复并重检通过。
 
 ### 第 4 步：推入 AgentPress Studio 供作者 1:1 终审（此步不写入外部平台）
-调用 `press_open_studio`，传入完整的 `{ sourceMarkdown, targetPlatforms, themeId, customTheme, cover, wechat, zhihu, xhs, platforms }`：
-- **不强制绑定内置 3 套风格（支持 3 种直通透传）**：
+调用 `press_open_studio`，传入完整的 `{ sourceMarkdown, targetPlatforms, themeId, customTheme, cover, wechat, zhihu, xhs, asset_paths, platforms }`：
+- **不强制绑定内置 3 套风格（支持 4 种直通透传）**：
   1. **自定义图片直通**：可在 `cover` 传 `wechat_image_path` / `zhihu_image_path`（本机绝对路径，Go 桥自动编码）或 `wechatImage` / `zhihuImage`（DataURL），在 `xhs` 传 `image_paths` / `customImages`（实拍、AI 生图、架构图等原图直通预览与填表，不套模板重画）；
-  2. **自定义配色主题**：传 `themeId: "custom"` + `customTheme: { name, isDark, bg, surface, accent, accent2, text, canvas, wechat }`，预览台会并排展示自定义风格卡片；
-  3. **自定义公众号 HTML**：在 `wechat` 传 `content_html` 时，预览台与推送草稿箱直接原样透传你的内联 HTML 样式。
+  2. **正文插图映射直通**：若公众号/知乎 Markdown 正文中含本地相对路径插图（如 `![架构图](assets/arch.png)`），传 `asset_paths: { "assets/arch.png": "<本机绝对路径>" }`，Go 桥自动编码供 Studio 1:1 预览显示，并在点击「一键填入草稿箱」或 `press_sync_studio_draft` 时自动上传替换到微信 CDN / 知乎 OSS；
+  3. **自定义配色主题**：传 `themeId: "custom"` + `customTheme: { name, isDark, bg, surface, accent, accent2, text, canvas, wechat }`，预览台会并排展示自定义风格卡片；
+  4. **自定义公众号 HTML**：在 `wechat` 传 `content_html` 时，预览台与推送草稿箱直接原样透传你的内联 HTML 样式。
 - Chrome 会自动弹出或聚焦 AgentPress Studio 并跳转到 **「🎨 三风格对比」**；
 - 提示作者在浏览器内挑定视觉主题（或核对自定义素材/HTML）、检查各平台 1:1 预览并随手微调；
 - **停在这里等待作者明确指令**，切勿擅自推草稿箱。

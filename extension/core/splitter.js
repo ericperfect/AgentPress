@@ -850,6 +850,12 @@ export function parseImportedBundle(rawText, fallbackDraft = {}) {
             ? []
             : fallbackDraft.xhs?.customImages || [],
     },
+    assets:
+      parsed.assets && typeof parsed.assets === "object" && !Array.isArray(parsed.assets)
+        ? { ...parsed.assets }
+        : fallbackDraft.assets && typeof fallbackDraft.assets === "object"
+          ? { ...fallbackDraft.assets }
+          : {},
     platforms: { ...(fallbackDraft.platforms || {}), ...extraPlatforms },
   };
 

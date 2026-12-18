@@ -83,7 +83,7 @@ function flattenCardStrings(cards) {
       node.forEach((item, idx) => walk(item, `${path}[${idx}]`));
     } else if (node && typeof node === "object") {
       for (const [k, v] of Object.entries(node)) {
-        if (["type", "num", "id"].includes(k)) continue;
+        if (["type", "num", "id", "image", "image_key", "asset"].includes(k)) continue;
         walk(v, path ? `${path}.${k}` : k);
       }
     } else if (typeof node === "string" && node.trim()) {

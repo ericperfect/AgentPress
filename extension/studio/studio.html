@@ -229,7 +229,15 @@
       <div class="preview-col">
         <div class="preview-toolbar">
           <span class="preview-label">微信公众号 1:1 手机端真机预览（390px）</span>
-          <label class="chk"><input id="wc-dark-sim" type="checkbox" /> 模拟微信深色模式</label>
+          <div class="preview-controls">
+            <div class="seg-toggle" id="wc-zoom-group" title="调整手机真机预览缩放比例（保持 390px 真实折行）">
+              <button type="button" class="seg-btn active" data-wc-zoom="auto">自适应</button>
+              <button type="button" class="seg-btn" data-wc-zoom="1">100%</button>
+              <button type="button" class="seg-btn" data-wc-zoom="1.15">115%</button>
+              <button type="button" class="seg-btn" data-wc-zoom="1.25">125%</button>
+            </div>
+            <label class="chk"><input id="wc-dark-sim" type="checkbox" /> 模拟深色</label>
+          </div>
         </div>
 
         <div class="phone-stage">

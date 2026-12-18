@@ -60,7 +60,8 @@ function buildWechatStyleMap(themeId, customTheme = null) {
       "overflow-x:auto;line-height:1.65;font-size:13px;white-space:pre-wrap;word-break:break-word;",
     preCode:
       `font-family:"Cascadia Mono",Consolas,Menlo,monospace;background:transparent;border:none;padding:0;color:${w.preText};font-size:13px;`,
-    table: "width:100%;border-collapse:collapse;margin:16px 0;font-size:13.5px;line-height:1.65;",
+    tableWrap: "overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0;max-width:100%;",
+    table: "width:100%;border-collapse:collapse;margin:0;font-size:13px;line-height:1.6;",
     th:
       `background-color:${w.thBg};color:${w.thText};font-weight:600;text-align:left;` +
       `padding:9px 10px;border:1px solid ${w.thBorder};word-break:normal;overflow-wrap:break-word;`,
@@ -180,7 +181,8 @@ function compileMarkdown(mdBody, { inlineCss, keepLinks, zhihuMode = false, them
     if (im) {
       const alt = escHtml(im[1]);
       const rawSrc = im[2].trim().split(/\s+/)[0];
-      const resolvedSrc = imageMap[rawSrc] || rawSrc;
+      const normSrc = rawSrc.replace(/^\.\//, "");
+      const resolvedSrc = imageMap[rawSrc] || imageMap[normSrc] || rawSrc;
       if (zhihuMode) {
         out.push(`<figure><img src="${escHtml(resolvedSrc)}" alt="${alt}" /></figure>`);
       } else {
@@ -217,7 +219,7 @@ function compileMarkdown(mdBody, { inlineCss, keepLinks, zhihuMode = false, them
           `<table data-draft-node="block" data-draft-type="table" data-size="normal" data-row-style="normal"><tbody><tr>${ths}</tr>${trs}</tbody></table>`
         );
       } else {
-        out.push(`<table${st("table")}><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`);
+        out.push(`<section${st("tableWrap")}><table${st("table")}><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></section>`);
       }
       continue;
     }

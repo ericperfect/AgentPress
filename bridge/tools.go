@@ -67,7 +67,7 @@ func listMCPTools() []mcpTool {
 		},
 		{
 			Name:        "press_open_studio",
-			Description: "将 AI 按「一源多端」适配好的多平台稿件与卡片推入 Chrome 扩展内置「1:1 多平台创作预览台 (studio.html)」。支持内置 3 套风格，也支持透传 customTheme 自定义配色、wechat.content_html 自定义 HTML 以及自定义图片（cover.wechat_image_path / cover.zhihu_image_path / xhs.image_paths）。",
+			Description: "将 AI 按「一源多端」适配好的多平台稿件与卡片推入 Chrome 扩展内置「1:1 多平台创作预览台 (studio.html)」。支持内置 3 套风格，也支持透传 customTheme 自定义配色、wechat.content_html 自定义 HTML、自定义封面/小红书图（cover.wechat_image_path / cover.zhihu_image_path / xhs.image_paths）以及正文插图映射（asset_paths）。",
 			InputSchema: map[string]any{
 				"type": "object",
 				"properties": map[string]any{
@@ -79,6 +79,10 @@ func listMCPTools() []mcpTool {
 					"wechat":          map[string]any{"type": "object", "description": "公众号稿件；传 content_html 时直接按自定义 HTML 1:1 渲染并直通草稿箱"},
 					"zhihu":           map[string]any{"type": "object"},
 					"xhs":             map[string]any{"type": "object", "description": "小红书稿件；传 image_paths 本地路径数组或 customImages 时直接按原图 1:1 展示并用于填表"},
+					"asset_paths":     map[string]any{"type": "object", "description": "可选：正文插图本地路径映射（如 {\"assets/arch.png\": \"/abs/path/arch.png\"}）；桥接会自动编码供 Studio 1:1 预览并在推草稿时自动上传替换"},
+					"assets":          map[string]any{"type": "object", "description": "可选：已编码的正文插图映射（placeholder -> {name, mimeType, base64} 或 DataURL）"},
+					"brand":           map[string]any{"type": "object", "description": "可选：同步更新本机 Studio 品牌配置（brand_name / kicker_default / tagline / short_sub，未传 avatar_data_uri 时保留已有头像）"},
+					"focus":           map[string]any{"type": "boolean", "description": "可选：是否将浏览器切至 Studio 前台标签页（默认 false，后台静默更新不抢焦点）"},
 					"platforms":       map[string]any{"type": "object", "description": "可扩展平台扩展映射（为未来接入掘金/CSDN/X 等平台预留）"},
 				},
 			},

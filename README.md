@@ -39,7 +39,7 @@ Publishing technical content across multiple creator platforms usually wastes an
 
 ### Mode 1: Local AI Agent / Harness (MCP + Skill, Recommended)
 
-1. Load the Chrome extension: download `agentpress-extension-v0.2.1.zip` from [GitHub Releases](https://github.com/ericperfect/AgentPress/releases) and unzip it anywhere (or clone this repo and use `extension/`), then open `chrome://extensions/` → enable **Developer Mode** → **Load unpacked**.
+1. Load the Chrome extension: download `agentpress-extension-v0.2.2.zip` from [GitHub Releases](https://github.com/ericperfect/AgentPress/releases) and unzip it anywhere (or clone this repo and use `extension/`), then open `chrome://extensions/` → enable **Developer Mode** → **Load unpacked**.
 2. Run the ~7MB standalone Go MCP bridge (zero Python/Node; binds `127.0.0.1:9533` only; config auto-saved to `~/.agentpress/config.json`; supports user-level background autostart via `install` / `uninstall` with **zero admin/UAC required**):
    - **Option A (Recommended — Prebuilt Single Binary, place in ANY permanent folder)**: Download from [GitHub Releases](https://github.com/ericperfect/AgentPress/releases):
      - **Windows**: `agentpress-bridge-windows-amd64.exe` — double-click to run once, or run `.\agentpress-bridge-windows-amd64.exe install` for silent windowless login autostart (`uninstall` to remove)

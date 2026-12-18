@@ -133,7 +133,23 @@
 }
 ```
 
-### 5. `ending`（总结 + 互动提问 + 品牌收尾卡，固定末页）
+### 5. `showcase`（产品实拍 / 架构图展示卡，图文并茂推荐）
+```json
+{
+  "type": "showcase",
+  "title": "工作台实拍：<hl>三套主题</hl>同屏切换",
+  "lead": "一句话交代截图核心价值",
+  "image": "assets/studio-themes.png",
+  "image_label": "AgentPress · Live Showcase",
+  "notes": [
+    { "title": "亮点 1", "desc": "简短说明（控制在 1–2 行）" },
+    { "title": "亮点 2", "desc": "简短说明（控制在 1–2 行）" }
+  ]
+}
+```
+> `image` 填 `asset_paths` 中对应的相对键名（如 `assets/studio-themes.png`），Studio 与导出 PNG 时会自动保持原图比例嵌框渲染。
+
+### 6. `ending`（总结 + 互动提问 + 品牌收尾卡，固定末页）
 ```json
 {
   "type": "ending",

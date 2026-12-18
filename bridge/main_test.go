@@ -207,6 +207,25 @@ func TestHydrateNestedStudioCustomImages(t *testing.T) {
 	if len(customImgs) != 1 || customImgs[0]["base64"] == "" {
 		t.Fatalf("expected hydrated xhs customImages, got %v", customImgs)
 	}
+
+	// Also verify inline body image asset_paths hydration (both flat and wrapped under `draft`)
+	wrapped, err := hydrateLocalImages(map[string]any{
+		"draft": map[string]any{
+			"wechat": map[string]any{"markdown": "![demo](assets/custom.png)"},
+		},
+		"asset_paths": map[string]any{
+			"assets/custom.png": imgPath,
+		},
+	})
+	if err != nil {
+		t.Fatalf("hydrateLocalImages wrapped asset_paths failed: %v", err)
+	}
+	draftMap := wrapped["draft"].(map[string]any)
+	assetsMap := draftMap["assets"].(map[string]any)
+	aObj := assetsMap["assets/custom.png"].(map[string]any)
+	if aObj["base64"] == "" || aObj["mimeType"] != "image/png" || aObj["name"] != "custom.png" {
+		t.Fatalf("expected hydrated draft.assets['assets/custom.png'], got %v", aObj)
+	}
 }
 
 func TestLoadOrCreateConfigPersistsPortAndToken(t *testing.T) {

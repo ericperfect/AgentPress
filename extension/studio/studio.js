@@ -287,6 +287,62 @@ function getCustomXhsImages() {
   return getCustomXhsImagesRaw();
 }
 
+function buildPreviewImageMap(assetsObj) {
+  const map = {};
+  if (!assetsObj || typeof assetsObj !== "object") return map;
+  for (const [rawKey, rawVal] of Object.entries(assetsObj)) {
+    const key = String(rawKey || "").trim();
+    if (!key) continue;
+    const baseName = key.split(/[\\/]/).pop() || "image.png";
+    const norm = normalizeImageAsset(rawVal, baseName);
+    if (!norm?.dataUrl) continue;
+    map[key] = norm.dataUrl;
+    const noDot = key.replace(/^\.\//, "");
+    map[noDot] = norm.dataUrl;
+    map[`./${noDot}`] = norm.dataUrl;
+  }
+  return map;
+}
+
+function resolveHtmlAssetPlaceholders(html, imageMap) {
+  let out = String(html || "");
+  if (!out || !imageMap) return out;
+  for (const [placeholder, dataUrl] of Object.entries(imageMap)) {
+    if (!placeholder || !dataUrl) continue;
+    out = out
+      .split(`src="${placeholder}"`).join(`src="${dataUrl}"`)
+      .split(`src='${placeholder}'`).join(`src='${dataUrl}'`);
+  }
+  return out;
+}
+
+function collectBodyImagesForHtml(html, assetsObj) {
+  const result = [];
+  if (!html || !assetsObj || typeof assetsObj !== "object") return result;
+  const seen = new Set();
+  for (const [rawKey, rawVal] of Object.entries(assetsObj)) {
+    const key = String(rawKey || "").trim();
+    if (!key) continue;
+    const noDot = key.replace(/^\.\//, "");
+    let matchedPlaceholder = "";
+    if (html.includes(key)) matchedPlaceholder = key;
+    else if (html.includes(noDot)) matchedPlaceholder = noDot;
+    else if (html.includes(`./${noDot}`)) matchedPlaceholder = `./${noDot}`;
+    if (!matchedPlaceholder || seen.has(matchedPlaceholder)) continue;
+    const baseName = noDot.split(/[\\/]/).pop() || "image.png";
+    const norm = normalizeImageAsset(rawVal, baseName);
+    if (!norm?.base64) continue;
+    seen.add(matchedPlaceholder);
+    result.push({
+      name: norm.name || baseName,
+      mimeType: norm.mimeType || "image/png",
+      base64: norm.base64,
+      placeholder: matchedPlaceholder,
+    });
+  }
+  return result;
+}
+
 function isUsingCustomWechatHtml() {
   return Boolean(
     draft.wechat?.content_html &&
@@ -370,12 +426,49 @@ function getPrivacyList() {
     .filter((s) => s && !s.startsWith("#"));
 }
 
+let wechatZoomMode = "auto";
+
+function updateWechatPhoneScale() {
+  const panel = document.getElementById("panel-wechat");
+  const stage = panel?.querySelector(".phone-stage");
+  const phone = document.getElementById("wc-phone");
+  if (!panel || !stage || !phone || !panel.classList.contains("active")) return;
+
+  const stageW = stage.clientWidth;
+  const stageH = stage.clientHeight;
+  if (stageW < 100 || stageH < 100) return;
+
+  const availW = Math.max(320, stageW - 28);
+  const availH = Math.max(440, stageH - 16);
+  let scale = 1;
+
+  if (wechatZoomMode === "auto") {
+    const byW = Math.min(1.28, availW / 394);
+    const byH = Math.min(1.28, availH / 760);
+    if (availW < 406) {
+      scale = Math.max(0.75, byW);
+    } else {
+      scale = Math.max(1.0, Math.min(byW, byH));
+    }
+  } else {
+    scale = Number(wechatZoomMode) || 1;
+  }
+
+  const logicalH = Math.max(500, Math.min(840, Math.floor(availH / scale)));
+  phone.style.zoom = scale.toFixed(3);
+  phone.style.height = `${logicalH}px`;
+  stage.style.alignItems = logicalH * scale > availH + 4 ? "flex-start" : "center";
+}
+
 function switchTab(tabId, triggerRender = true) {
   const targetBtn = document.querySelector(`.tab[data-tab="${tabId}"]`);
   if (!targetBtn) return;
   currentTab = tabId;
   document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b === targetBtn));
   document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${tabId}`));
+  if (tabId === "wechat") {
+    requestAnimationFrame(updateWechatPhoneScale);
+  }
   if (triggerRender) renderTabIfNeeded(tabId);
 }
 
@@ -480,6 +573,7 @@ function createEmptyDraftShell() {
       cards: [],
       customImages: [],
     },
+    assets: {},
     platforms: {},
   };
 }
@@ -502,6 +596,7 @@ function normalizeFullDraft(raw) {
     wechat: { ...base.wechat, ...(raw.wechat || {}) },
     zhihu: { ...base.zhihu, ...(raw.zhihu || {}) },
     xhs: { ...base.xhs, ...(raw.xhs || {}) },
+    assets: raw.assets && typeof raw.assets === "object" && !Array.isArray(raw.assets) ? { ...raw.assets } : {},
     platforms: { ...(raw.platforms || {}) },
   };
 }
@@ -1001,6 +1096,7 @@ async function renderThreeStyleComparison() {
           kicker: brand.kicker_default,
           brand,
           avatarSrc: brand.avatar_data_uri,
+          imageMap: buildPreviewImageMap(draft.assets),
         });
         cardUrl = canvasToPreviewUrl(cardCanvas);
       }
@@ -1047,10 +1143,11 @@ function renderWechatText() {
     ? `# 合集 · ${draft.wechat.collection}`
     : "";
   const bodyEl = document.getElementById("wc-preview-body");
+  const imgMap = buildPreviewImageMap(draft.assets);
   if (isUsingCustomWechatHtml()) {
-    bodyEl.innerHTML = draft.wechat.content_html;
+    bodyEl.innerHTML = resolveHtmlAssetPlaceholders(draft.wechat.content_html, imgMap);
   } else {
-    bodyEl.innerHTML = compileWechatInlineHtml(draft.wechat.markdown, draft.themeId, draft.customTheme);
+    bodyEl.innerHTML = compileWechatInlineHtml(draft.wechat.markdown, draft.themeId, draft.customTheme, imgMap);
   }
 }
 
@@ -1086,7 +1183,10 @@ function renderZhihuText() {
   document.getElementById("zh-preview-col").textContent = draft.zhihu.column
     ? `收录于专栏 · ${draft.zhihu.column}`
     : "知乎个人文章";
-  document.getElementById("zh-preview-body").innerHTML = compileZhihuHtml(draft.zhihu.markdown);
+  document.getElementById("zh-preview-body").innerHTML = compileZhihuHtml(
+    draft.zhihu.markdown,
+    buildPreviewImageMap(draft.assets)
+  );
 
   const topicsBox = document.getElementById("zh-preview-topics");
   topicsBox.innerHTML = (draft.zhihu.topics || [])
@@ -1170,6 +1270,7 @@ async function renderXhsPreview() {
     return;
   }
   const cards = draft.xhs.cards || [];
+  const xhsImageMap = buildPreviewImageMap(draft.assets);
   const nextItems = await Promise.all(
     cards.map(async (card, i) => {
       const canvas = await renderXhsCardCanvas({
@@ -1181,6 +1282,7 @@ async function renderXhsPreview() {
         kicker: brand.kicker_default,
         brand,
         avatarSrc: brand.avatar_data_uri,
+        imageMap: xhsImageMap,
       });
       return {
         name: `card-${String(i + 1).padStart(2, "0")}.png`,
@@ -1730,13 +1832,16 @@ async function executeDraftSyncForPlatforms(picked, appendLine = () => {}) {
   if (picked.has("weixin")) {
     appendLine("⏳ 正在编码 2.35:1 封面并推送微信公众号草稿...");
     const wcCoverPng = await ensureWechatCoverPng();
+    const wcContentHtml = isUsingCustomWechatHtml()
+      ? draft.wechat.content_html
+      : compileWechatInlineHtml(draft.wechat.markdown, draft.themeId, draft.customTheme);
+    const wcBodyImages = collectBodyImagesForHtml(wcContentHtml, draft.assets);
     const resp = await rpc("wechat.save_draft", {
       title: draft.wechat.title,
       author: draft.wechat.author || brand.brand_name,
       digest: draft.wechat.digest,
-      content_html: isUsingCustomWechatHtml()
-        ? draft.wechat.content_html
-        : compileWechatInlineHtml(draft.wechat.markdown, draft.themeId, draft.customTheme),
+      content_html: wcContentHtml,
+      images: wcBodyImages,
       cover: wcCoverPng
         ? {
             name: wcCoverPng.name || "cover-wechat.png",
@@ -1767,9 +1872,12 @@ async function executeDraftSyncForPlatforms(picked, appendLine = () => {}) {
   if (picked.has("zhihu")) {
     appendLine("⏳ 正在编码 16:9 封面并推送知乎专栏草稿...");
     const zhCoverPng = await ensureZhihuCoverPng();
+    const zhContentHtml = compileZhihuHtml(draft.zhihu.markdown);
+    const zhBodyImages = collectBodyImagesForHtml(zhContentHtml, draft.assets);
     const resp = await rpc("zhihu.save_draft", {
       title: draft.zhihu.title,
-      content_html: compileZhihuHtml(draft.zhihu.markdown),
+      content_html: zhContentHtml,
+      images: zhBodyImages,
       cover: zhCoverPng
         ? {
             name: zhCoverPng.name || "cover-zhihu.png",
@@ -1939,6 +2047,17 @@ async function init() {
   document.getElementById("wc-dark-sim").addEventListener("change", (e) => {
     document.getElementById("wc-phone").classList.toggle("dark-sim", e.target.checked);
   });
+
+  document.querySelectorAll("#wc-zoom-group [data-wc-zoom]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      wechatZoomMode = btn.dataset.wcZoom || "auto";
+      document.querySelectorAll("#wc-zoom-group [data-wc-zoom]").forEach((b) =>
+        b.classList.toggle("active", b === btn)
+      );
+      updateWechatPhoneScale();
+    });
+  });
+  window.addEventListener("resize", () => requestAnimationFrame(updateWechatPhoneScale));
 
   document.getElementById("btn-refresh-cover").addEventListener("click", refreshCoverManual);
   for (const cid of ["quick-cover-badge", "quick-cover-title", "quick-cover-sub"]) {
@@ -2140,32 +2259,49 @@ async function init() {
         return true;
       }
 
-      if (msg.type === "studio:hydrate" && msg.draft) {
+      if (msg.type === "studio:hydrate" && (msg.draft || msg.brand)) {
         (async () => {
           try {
-            const res = parseImportedBundle(JSON.stringify(msg.draft), createEmptyDraftShell());
-            const nextData = res.ok ? res.draft : normalizeFullDraft(msg.draft);
-            if (chrome?.storage?.local) {
-              const stored = await chrome.storage.local.get(["studioDrafts", "activeDraftId"]);
-              if (Array.isArray(stored.studioDrafts) && stored.studioDrafts.length) {
-                inboxDrafts = stored.studioDrafts;
-                activeDraftId = msg.record?.id || stored.activeDraftId || inboxDrafts[0].id;
-                const rec = inboxDrafts.find((r) => r.id === activeDraftId);
-                if (rec) {
-                  rec.data = nextData;
-                  rec.unread = true;
+            if (msg.brand && typeof msg.brand === "object") {
+              brand = { ...DEFAULT_BRAND, ...brand, ...msg.brand };
+              const bn = document.getElementById("brand-name");
+              const bk = document.getElementById("brand-kicker");
+              const bt = document.getElementById("brand-tagline");
+              const bs = document.getElementById("brand-short-sub");
+              if (bn) bn.value = brand.brand_name || "";
+              if (bk) bk.value = brand.kicker_default || "";
+              if (bt) bt.value = brand.tagline || "";
+              if (bs) bs.value = brand.short_sub || "";
+            }
+            if (msg.draft) {
+              const res = parseImportedBundle(JSON.stringify(msg.draft), createEmptyDraftShell());
+              const nextData = res.ok ? res.draft : normalizeFullDraft(msg.draft);
+              if (chrome?.storage?.local) {
+                const stored = await chrome.storage.local.get(["studioDrafts", "activeDraftId"]);
+                if (Array.isArray(stored.studioDrafts) && stored.studioDrafts.length) {
+                  inboxDrafts = stored.studioDrafts;
+                  activeDraftId = msg.record?.id || stored.activeDraftId || inboxDrafts[0].id;
+                  const rec = inboxDrafts.find((r) => r.id === activeDraftId);
+                  if (rec) {
+                    rec.data = nextData;
+                    rec.unread = true;
+                  }
                 }
               }
+              draft = nextData;
+              activeCardIdx = 0;
+              await persistInbox();
+              updateInboxBadge();
+              populateInputsFromDraft();
+              if (msg.focusTab) switchTab(msg.focusTab, false);
+              await renderAll();
+              renderInboxList();
+              showToast(`🤖 收到 AI 新推送：《${deriveDraftTitle(draft)}》，已存入稿件箱`);
+            } else {
+              populateInputsFromDraft();
+              await renderAll();
+              showToast(`✓ 个人品牌配置已同步更新为：${brand.brand_name}`);
             }
-            draft = nextData;
-            activeCardIdx = 0;
-            await persistInbox();
-            updateInboxBadge();
-            populateInputsFromDraft();
-            if (msg.focusTab) switchTab(msg.focusTab, false);
-            await renderAll();
-            renderInboxList();
-            showToast(`🤖 收到 AI 新推送：《${deriveDraftTitle(draft)}》，已存入稿件箱`);
             sendResponse({ ok: true });
           } catch (err) {
             sendResponse({ ok: false, error: err?.message || String(err) });
@@ -2178,6 +2314,7 @@ async function init() {
   }
 
   await renderAll();
+  requestAnimationFrame(updateWechatPhoneScale);
 }
 
 init();

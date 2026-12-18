@@ -27,7 +27,7 @@ import (
 )
 
 const (
-	bridgeVersion = "0.2.1"
+	bridgeVersion = "0.2.2"
 	defaultPort   = 9533
 )
 
@@ -289,38 +289,15 @@ func encodeLocalFile(path string) (map[string]any, error) {
 	}, nil
 }
 
-// hydrateLocalImages converts optional local file path params into base64 image objects
-// before forwarding over loopback WebSocket:
-// - Top-level: `cover_path`, `image_paths` (for platform draft tools)
-// - Nested (for `press_open_studio` passthrough): `cover.wechat_image_path`, `cover.zhihu_image_path`, `xhs.image_paths`
-func hydrateLocalImages(args map[string]any) (map[string]any, error) {
-	out := make(map[string]any, len(args))
-	for k, v := range args {
+// hydrateStudioDraftMap hydrates local file path params inside a Studio draft object:
+// - `cover.wechat_image_path` -> `cover.wechatImage`
+// - `cover.zhihu_image_path` -> `cover.zhihuImage`
+// - `xhs.image_paths` -> `xhs.customImages`
+// - `asset_paths` (`{"assets/arch.png": "/abs/path/arch.png"}`) -> `assets`
+func hydrateStudioDraftMap(m map[string]any) (map[string]any, error) {
+	out := make(map[string]any, len(m))
+	for k, v := range m {
 		out[k] = v
-	}
-	if cp, ok := out["cover_path"].(string); ok && strings.TrimSpace(cp) != "" {
-		obj, err := encodeLocalFile(cp)
-		if err != nil {
-			return nil, err
-		}
-		out["cover"] = obj
-		delete(out, "cover_path")
-	}
-	if ips, ok := out["image_paths"].([]any); ok && len(ips) > 0 {
-		encoded := make([]map[string]any, 0, len(ips))
-		for _, item := range ips {
-			p, _ := item.(string)
-			if strings.TrimSpace(p) == "" {
-				continue
-			}
-			obj, err := encodeLocalFile(p)
-			if err != nil {
-				return nil, err
-			}
-			encoded = append(encoded, obj)
-		}
-		out["images"] = encoded
-		delete(out, "image_paths")
 	}
 
 	// Nested custom cover image hydration for press_open_studio
@@ -371,6 +348,133 @@ func hydrateLocalImages(args map[string]any) (map[string]any, error) {
 			delete(nextXhs, "image_paths")
 			out["xhs"] = nextXhs
 		}
+	}
+
+	// Inline article body image hydration: asset_paths map[placeholder]absPath -> assets map[placeholder]{name,mimeType,base64}
+	if apMap, ok := out["asset_paths"].(map[string]any); ok && len(apMap) > 0 {
+		assets := make(map[string]any, len(apMap))
+		if existing, ok := out["assets"].(map[string]any); ok {
+			for k, v := range existing {
+				assets[k] = v
+			}
+		}
+		for placeholder, rawPath := range apMap {
+			key := strings.TrimSpace(placeholder)
+			p, _ := rawPath.(string)
+			p = strings.TrimSpace(p)
+			if key == "" || p == "" {
+				continue
+			}
+			obj, err := encodeLocalFile(p)
+			if err != nil {
+				return nil, err
+			}
+			assets[key] = obj
+		}
+		out["assets"] = assets
+		delete(out, "asset_paths")
+	}
+
+	return out, nil
+}
+
+// hydrateLocalImages converts optional local file path params into base64 image objects
+// before forwarding over loopback WebSocket:
+// - Top-level: `cover_path`, `image_paths`, `images[].path` (for platform draft tools)
+// - Studio draft (top-level or nested under `draft`): `cover.*_image_path`, `xhs.image_paths`, `asset_paths`
+func hydrateLocalImages(args map[string]any) (map[string]any, error) {
+	out := make(map[string]any, len(args))
+	for k, v := range args {
+		out[k] = v
+	}
+	if cp, ok := out["cover_path"].(string); ok && strings.TrimSpace(cp) != "" {
+		obj, err := encodeLocalFile(cp)
+		if err != nil {
+			return nil, err
+		}
+		out["cover"] = obj
+		delete(out, "cover_path")
+	}
+	if ips, ok := out["image_paths"].([]any); ok && len(ips) > 0 {
+		encoded := make([]map[string]any, 0, len(ips))
+		for _, item := range ips {
+			p, _ := item.(string)
+			if strings.TrimSpace(p) == "" {
+				continue
+			}
+			obj, err := encodeLocalFile(p)
+			if err != nil {
+				return nil, err
+			}
+			encoded = append(encoded, obj)
+		}
+		out["images"] = encoded
+		delete(out, "image_paths")
+	}
+	if imgs, ok := out["images"].([]any); ok && len(imgs) > 0 {
+		hydratedImgs := make([]any, 0, len(imgs))
+		changed := false
+		for _, item := range imgs {
+			im, ok := item.(map[string]any)
+			if !ok {
+				hydratedImgs = append(hydratedImgs, item)
+				continue
+			}
+			p, _ := im["path"].(string)
+			if strings.TrimSpace(p) != "" && im["base64"] == nil {
+				obj, err := encodeLocalFile(strings.TrimSpace(p))
+				if err != nil {
+					return nil, err
+				}
+				nextIm := make(map[string]any, len(im)+3)
+				for k, v := range im {
+					if k == "path" {
+						continue
+					}
+					nextIm[k] = v
+				}
+				for k, v := range obj {
+					if _, exists := nextIm[k]; !exists {
+						nextIm[k] = v
+					}
+				}
+				hydratedImgs = append(hydratedImgs, nextIm)
+				changed = true
+			} else {
+				hydratedImgs = append(hydratedImgs, item)
+			}
+		}
+		if changed {
+			out["images"] = hydratedImgs
+		}
+	}
+
+	var err error
+	out, err = hydrateStudioDraftMap(out)
+	if err != nil {
+		return nil, err
+	}
+
+	// Support wrapped `{ draft: { ... }, asset_paths?: { ... } }` calls to press_open_studio
+	if draftMap, ok := out["draft"].(map[string]any); ok {
+		hydratedDraft, err := hydrateStudioDraftMap(draftMap)
+		if err != nil {
+			return nil, err
+		}
+		if topAssets, ok := out["assets"].(map[string]any); ok && len(topAssets) > 0 {
+			mergedAssets := make(map[string]any, len(topAssets))
+			if existing, ok := hydratedDraft["assets"].(map[string]any); ok {
+				for k, v := range existing {
+					mergedAssets[k] = v
+				}
+			}
+			for k, v := range topAssets {
+				mergedAssets[k] = v
+			}
+			hydratedDraft["assets"] = mergedAssets
+			delete(out, "assets")
+		}
+		out["draft"] = hydratedDraft
 	}
 
 	return out, nil

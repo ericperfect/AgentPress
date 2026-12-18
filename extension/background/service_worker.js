@@ -324,28 +324,63 @@ async function recordPlatformSyncStatus(platformId, status, extra = {}) {
   }
 }
 
-async function openOrFocusStudio(draftBundle = null, fromMcp = false) {
+async function applyBrandUpdateIfPresent(brandPatch) {
+  if (!brandPatch || typeof brandPatch !== "object") return null;
+  const allowedKeys = ["brand_name", "kicker_default", "tagline", "short_sub", "avatar_data_uri"];
+  const cleaned = {};
+  for (const k of allowedKeys) {
+    if (typeof brandPatch[k] === "string" && brandPatch[k].trim()) {
+      cleaned[k] = brandPatch[k].trim();
+    }
+  }
+  if (!Object.keys(cleaned).length) return null;
+  const { brandConfig = {} } = await chrome.storage.local.get("brandConfig");
+  const nextBrand = { ...brandConfig, ...cleaned };
+  await chrome.storage.local.set({ brandConfig: nextBrand });
+  return nextBrand;
+}
+
+function hasDraftContent(obj) {
+  if (!obj || typeof obj !== "object") return false;
+  return Boolean(
+    obj.sourceMarkdown ||
+      obj.source_markdown ||
+      obj.cover ||
+      obj.wechat ||
+      obj.zhihu ||
+      obj.xhs ||
+      obj.platforms ||
+      obj.assets
+  );
+}
+
+async function openOrFocusStudio(draftBundle = null, fromMcp = false, brandPatch = null, focus = false) {
+  const updatedBrand = await applyBrandUpdateIfPresent(brandPatch);
+  const actualDraft = hasDraftContent(draftBundle) ? draftBundle : null;
   let pushedRecord = null;
-  if (draftBundle && typeof draftBundle === "object") {
+  if (actualDraft) {
     if (fromMcp) {
-      pushedRecord = await recordInboxPush(draftBundle, "mcp");
+      pushedRecord = await recordInboxPush(actualDraft, "mcp");
     } else {
-      await chrome.storage.local.set({ studioDraft: draftBundle });
+      await chrome.storage.local.set({ studioDraft: actualDraft });
     }
   }
   const baseUrl = chrome.runtime.getURL("studio/studio.html");
-  const targetUrl = fromMcp ? `${baseUrl}?tab=compare` : baseUrl;
+  const targetUrl = fromMcp && actualDraft ? `${baseUrl}?tab=compare` : baseUrl;
   const existing = await chrome.tabs.query({ url: `${baseUrl}*` });
   if (existing.length > 0) {
     const tab = existing[0];
-    await chrome.tabs.update(tab.id, { active: true });
-    if (draftBundle) {
+    if (focus) {
+      await chrome.tabs.update(tab.id, { active: true });
+    }
+    if (actualDraft || updatedBrand) {
       try {
         await chrome.tabs.sendMessage(tab.id, {
           type: "studio:hydrate",
-          draft: draftBundle,
+          draft: actualDraft,
           record: pushedRecord,
-          focusTab: fromMcp ? "compare" : "",
+          brand: updatedBrand,
+          focusTab: fromMcp && actualDraft ? "compare" : "",
         });
       } catch {
         await chrome.tabs.reload(tab.id);
@@ -354,18 +389,22 @@ async function openOrFocusStudio(draftBundle = null, fromMcp = false) {
     return {
       opened: true,
       reused: true,
+      focused: Boolean(focus),
       tabId: tab.id,
       url: targetUrl,
       draftId: pushedRecord?.id || null,
+      brandUpdated: Boolean(updatedBrand),
     };
   }
-  const tab = await chrome.tabs.create({ url: targetUrl, active: true });
+  const tab = await chrome.tabs.create({ url: targetUrl, active: Boolean(focus) });
   return {
     opened: true,
     reused: false,
+    focused: Boolean(focus),
     tabId: tab.id,
     url: targetUrl,
     draftId: pushedRecord?.id || null,
+    brandUpdated: Boolean(updatedBrand),
   };
 }
 
@@ -438,6 +477,7 @@ async function dispatchRpc(method, params = {}) {
       const platforms = await checkAllPlatformsAuth();
       return {
         extensionVersion: chrome.runtime.getManifest().version,
+        capabilities: ["asset_paths", "brand_sync"],
         mode: "draft_only",
         registeredPlatforms: listRegisteredPlatformMeta(),
         platforms,
@@ -468,8 +508,12 @@ async function dispatchRpc(method, params = {}) {
       });
     }
 
-    case "press.open_studio":
-      return await openOrFocusStudio(params.draft || params, true);
+    case "press.open_studio": {
+      const rawDraft = params.draft || params;
+      const brandPatch = params.brand || params.brandConfig || null;
+      const focus = Boolean(params.focus);
+      return await openOrFocusStudio(rawDraft, true, brandPatch, focus);
+    }
 
     case "press.sync_studio_draft":
       return await syncStudioDraftViaPage(params);
@@ -587,7 +631,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       }
 
       if (message.type === "popup:open_studio") {
-        const res = await openOrFocusStudio(null, false);
+        const res = await openOrFocusStudio(null, false, null, true);
         sendResponse({ ok: true, result: res });
         return;
       }

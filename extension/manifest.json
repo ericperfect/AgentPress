@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "AgentPress — AI 多平台创作与 1:1 终审台",
   "short_name": "AgentPress",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "本地多平台 1:1 创作终审台与草稿助手：多风格出图、红线质检，仅存草稿且 Cookie 不出本机。",
   "icons": {
     "16": "icons/icon-16.png",

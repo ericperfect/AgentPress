@@ -62,7 +62,7 @@
 
 **第一步：加载 Chrome 扩展并启动 ~7MB 单文件 Go 桥（零 Python / 零 Node）**
 
-1. 从 [GitHub Releases](https://github.com/ericperfect/AgentPress/releases) 下载 `agentpress-extension-v0.2.1.zip` 解压到任意文件夹（或 `git clone` 本仓库），在 Chrome `chrome://extensions/` 开启「开发者模式」→「加载已解压的扩展程序」选择解压目录（或 `extension/`）；
+1. 从 [GitHub Releases](https://github.com/ericperfect/AgentPress/releases) 下载 `agentpress-extension-v0.2.2.zip` 解压到任意文件夹（或 `git clone` 本仓库），在 Chrome `chrome://extensions/` 开启「开发者模式」→「加载已解压的扩展程序」选择解压目录（或 `extension/`）；
 2. 启动单文件 Go 桥（二选一；**长期使用推荐直接运行 `install` 注册用户级开机自启，无需管理员权限且 Windows 无黑框**）：
    - **方式 A（推荐，直接下载预编译单文件，放任意目录即可运行）**：
      前往 [GitHub Releases](https://github.com/ericperfect/AgentPress/releases) 下载对应系统的单文件，**存到桌面 / 下载目录 / `~/bin` 等任意固定位置即可（无需放进源码目录，配置自动保存在 `~/.agentpress/config.json`）**：
