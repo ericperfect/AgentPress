@@ -1,6 +1,6 @@
 <div align="center">
 
-# MirrorPress
+# AgentPress
 
 **AI-Driven, Zero-Dependency Multi-Platform Tech Publishing Workbench**
 
@@ -8,7 +8,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-22d3ee.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-00f0b5.svg)](#quick-start)
-[![Zero Python Deps](https://img.shields.io/badge/Python_Deps-0_External-0ea5e9.svg)](#why-mirrorpress)
+[![Zero Python Deps](https://img.shields.io/badge/Python_Deps-0_External-0ea5e9.svg)](#why-agentpress)
 
 [简体中文](README.zh-CN.md) · [English](README.md)
 
@@ -16,13 +16,13 @@
 
 ---
 
-![MirrorPress Workflow Architecture](docs/workflow-architecture.png)
+![AgentPress Workflow Architecture](docs/workflow-architecture.png)
 
-## Why MirrorPress?
+## Why AgentPress?
 
 Writing a technical post is only half the battle. Publishing across **WeChat Official Account**, **Zhihu**, and **Xiaohongshu (RED)** usually burns another hour on repetitive formatting, resizing covers, cutting 3:4 cards, scrubbing forbidden words, and fighting platform quirks.
 
-**MirrorPress** turns that entire workflow into a lightweight, local-first engineering pipeline built on **zero external Python dependencies**:
+**AgentPress** turns that entire workflow into a lightweight, local-first engineering pipeline built on **zero external Python dependencies**:
 
 1. **Single-file Brand Config (`templates/brand/brand.json`)**: Change brand name, tagline, avatar, column, and keyword in one JSON file — every cover, 3:4 card, scaffold, and preview page updates automatically.
 2. **Topic-Routed Scaffolding (`scripts/new_post.py --type`)**:
@@ -45,14 +45,14 @@ Writing a technical post is only half the battle. Publishing across **WeChat Off
 ## Quick Start
 
 ```bash
-git clone https://github.com/ericperfect/MirrorPress.git
-cd MirrorPress
+git clone https://github.com/ericperfect/AgentPress.git
+cd AgentPress
 
 # 1. Render the built-in demo post (covers + 3:4 cards + local preview.html)
-python scripts/render_post.py posts/2026-01-hello-mirrorpress
+python scripts/render_post.py posts/2026-01-hello-agentpress
 
 # 2. Run privacy & platform compliance checks
-python scripts/check_post.py posts/2026-01-hello-mirrorpress
+python scripts/check_post.py posts/2026-01-hello-agentpress
 
 # 3. Scaffold your own post
 python scripts/new_post.py 2026-02-my-post "Post Title" --type tech

@@ -3,7 +3,7 @@
 发布前三平台合规与隐私自动质检脚本（纯标准库，零依赖）。
 
 用法：
-    uv run --python 3.11 python scripts/check_post.py posts/2026-01-hello-mirrorpress
+    uv run --python 3.11 python scripts/check_post.py posts/2026-01-hello-agentpress
 """
 
 from __future__ import annotations

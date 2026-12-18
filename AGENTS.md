@@ -1,6 +1,6 @@
-# AGENTS.md — MirrorPress 多平台内容创作规范
+# AGENTS.md — AgentPress 多平台内容创作规范
 
-本仓库基于 **MirrorPress** 搭建，用于个人技术自媒体的多平台内容创作与分发（核心阵地：**微信公众号 + 知乎 + 小红书**）。请先修改 [templates/brand/brand.json](templates/brand/brand.json) 配置你的品牌名称、标语、头像与 GitHub 主页。
+本仓库基于 **AgentPress** 搭建，用于个人技术自媒体的多平台内容创作与分发（核心阵地：**微信公众号 + 知乎 + 小红书**）。请先修改 [templates/brand/brand.json](templates/brand/brand.json) 配置你的品牌名称、标语、头像与 GitHub 主页。
 
 ---
 

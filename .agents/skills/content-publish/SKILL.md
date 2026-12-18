@@ -2,14 +2,14 @@
 name: content-publish
 description: >-
   End-to-end multi-platform content production and draft publishing SOP for
-  MirrorPress (WeChat Official Account, Zhihu, and Xiaohongshu). Use this skill
+  AgentPress (WeChat Official Account, Zhihu, and Xiaohongshu). Use this skill
   whenever the user asks to initialize a post, adapt one source Markdown file
   into multi-platform versions ("一鱼三吃"), render dark-cyber 3:4 cards,
   dual-ratio covers, or HTML architecture diagrams, run compliance/privacy
   checks, or sync drafts via WechatSync v2.
 ---
 
-# MirrorPress 多平台内容生产与全自动推草稿 SOP (`content-publish`)
+# AgentPress 多平台内容生产与全自动推草稿 SOP (`content-publish`)
 
 执行本流程时，默认遵守仓库根目录 [AGENTS.md](../../../AGENTS.md) 中的写作与合规红线；品牌名称、标语、头像与专栏名统一从 [templates/brand/brand.json](../../../templates/brand/brand.json) 读取。
 

@@ -1,6 +1,6 @@
 <div align="center">
 
-# MirrorPress
+# AgentPress
 
 **AI 驱动、纯本地零依赖的多平台技术内容创作与草稿分发工作台**
 
@@ -17,9 +17,9 @@
 
 ---
 
-![MirrorPress Workflow Architecture](docs/workflow-architecture.png)
+![AgentPress Workflow Architecture](docs/workflow-architecture.png)
 
-## 为什么做 MirrorPress？
+## 为什么做 AgentPress？
 
 对兼职写技术内容的开发者和独立创作者来说，**最消耗心力的往往不是写文章，而是写完之后长达 1 小时的机械劳动**：
 
@@ -28,7 +28,7 @@
 - **小红书**：标题硬上限 20 字、出现任意网址或「微信/公众号/私信领/扫码」即触发限流，还要制作统一的 3:4 竖版信息卡片；
 - **跨平台隐私边界**：写技术复盘时一不小心就可能漏出本机路径、公司名、内网地址或测试 Token。
 
-**MirrorPress** 把这套「从写作到推草稿箱」的完整工程流水线沉淀成 **「`AGENTS.md` 常驻规则 + `.agents/skills` 按需技能 + 纯 Python 标准库脚本 + WechatSync v2 本地桥接」**，在 **零 Python 第三方依赖、零 Playwright 内核下载、零账号密码上云** 的前提下，把重复操作压缩到最后 15 秒人工终审。
+**AgentPress** 把这套「从写作到推草稿箱」的完整工程流水线沉淀成 **「`AGENTS.md` 常驻规则 + `.agents/skills` 按需技能 + 纯 Python 标准库脚本 + WechatSync v2 本地桥接」**，在 **零 Python 第三方依赖、零 Playwright 内核下载、零账号密码上云** 的前提下，把重复操作压缩到最后 15 秒人工终审。
 
 ---
 
@@ -55,16 +55,16 @@
 
 ## 渲染效果预览
 
-以下全部由内置示例目录 [posts/2026-01-hello-mirrorpress/](posts/2026-01-hello-mirrorpress/) 运行 `scripts/render_post.py` 10 秒零依赖生成：
+以下全部由内置示例目录 [posts/2026-01-hello-agentpress/](posts/2026-01-hello-agentpress/) 运行 `scripts/render_post.py` 10 秒零依赖生成：
 
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="posts/2026-01-hello-mirrorpress/assets/cover-wechat.png" alt="WeChat Cover 2.35:1" />
+      <img src="posts/2026-01-hello-agentpress/assets/cover-wechat.png" alt="WeChat Cover 2.35:1" />
       <br /><sub>微信公众号 2.35:1 封面（1800×766）</sub>
     </td>
     <td align="center" width="50%">
-      <img src="posts/2026-01-hello-mirrorpress/assets/cover-zhihu.png" alt="Zhihu Cover 16:9" />
+      <img src="posts/2026-01-hello-agentpress/assets/cover-zhihu.png" alt="Zhihu Cover 16:9" />
       <br /><sub>知乎专栏 16:9 封面（1600×900）</sub>
     </td>
   </tr>
@@ -73,15 +73,15 @@
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="posts/2026-01-hello-mirrorpress/xhs/card-01.png" alt="XHS Card 01" />
+      <img src="posts/2026-01-hello-agentpress/xhs/card-01.png" alt="XHS Card 01" />
       <br /><sub>封面卡（cover · 1080×1440）</sub>
     </td>
     <td align="center" width="33%">
-      <img src="posts/2026-01-hello-mirrorpress/xhs/card-02.png" alt="XHS Card 02" />
+      <img src="posts/2026-01-hello-agentpress/xhs/card-02.png" alt="XHS Card 02" />
       <br /><sub>要点卡（bullets · 1080×1440）</sub>
     </td>
     <td align="center" width="33%">
-      <img src="posts/2026-01-hello-mirrorpress/xhs/card-03.png" alt="XHS Card 03" />
+      <img src="posts/2026-01-hello-agentpress/xhs/card-03.png" alt="XHS Card 03" />
       <br /><sub>品牌收尾卡（ending · 1080×1440）</sub>
     </td>
   </tr>
@@ -99,8 +99,8 @@
 ### 1. 克隆并配置你的品牌与隐私词表
 
 ```bash
-git clone https://github.com/ericperfect/MirrorPress.git
-cd MirrorPress
+git clone https://github.com/ericperfect/AgentPress.git
+cd AgentPress
 
 # 1. 修改品牌信息（名称、标语、头像路径、专栏名、默认关键词）
 # 编辑 templates/brand/brand.json
@@ -116,10 +116,10 @@ cp .env.example .env
 
 ```bash
 # 一键渲染封面、架构图、小红书 3:4 卡片与本地 preview.html 验收页
-python scripts/render_post.py posts/2026-01-hello-mirrorpress
+python scripts/render_post.py posts/2026-01-hello-agentpress
 
 # 单独运行红线与隐私质检
-python scripts/check_post.py posts/2026-01-hello-mirrorpress
+python scripts/check_post.py posts/2026-01-hello-agentpress
 ```
 
 ### 3. 创建你的第一篇文章并推送草稿箱
@@ -155,7 +155,7 @@ python scripts/submit_opensource.py posts/2026-02-my-open-source --confirm
 
 ## 设计取舍
 
-| 维度 | 传统手工 / 收费排版工具 | Playwright 网页爬虫流 | MirrorPress |
+| 维度 | 传统手工 / 收费排版工具 | Playwright 网页爬虫流 | AgentPress |
 | :--- | :--- | :--- | :--- |
 | **Python 依赖** | 无 | Playwright + 浏览器内核（数百 MB） | **0 外部依赖**（纯标准库 + 本机 Chrome） |
 | **出图效率** | 手动切图做封面（30–60 分钟） | 可自动化，但模板维护分散 | **10 秒**统一渲染架构图 + 双封面 + 3:4 卡片 |
@@ -168,7 +168,7 @@ python scripts/submit_opensource.py posts/2026-02-my-open-source --confirm
 ## 目录结构
 
 ```text
-MirrorPress/
+AgentPress/
 ├── AGENTS.md                        # 常驻规则：品牌定位、隐私切割与三平台红线
 ├── .agents/skills/content-publish/  # 按需加载的 AI Skill（Cursor/Claude/Antigravity 通用）
 │   ├── SKILL.md
@@ -187,7 +187,7 @@ MirrorPress/
 │   ├── publish_drafts.py            # 登录态体检 + 自动路由推草稿箱 + 15 秒终审清单
 │   └── submit_opensource.py         # 阮一峰周刊 / HelloGitHub 安全自荐助手
 ├── docs/workflow-architecture.html  # 架构图 HTML 源码与 PNG
-└── posts/2026-01-hello-mirrorpress/ # 可直接运行的完整示例文章
+└── posts/2026-01-hello-agentpress/ # 可直接运行的完整示例文章
 ```
 
 ---
@@ -201,7 +201,7 @@ MirrorPress/
 
 ## 作者与交流
 
-如果 MirrorPress 帮你在内容创作上省下了重复排版与切图的时间，欢迎点一个 Star ⭐ 或提 Issue / PR 一起完善更多卡片版式与平台适配。
+如果 AgentPress 帮你在内容创作上省下了重复排版与切图的时间，欢迎点一个 Star ⭐ 或提 Issue / PR 一起完善更多卡片版式与平台适配。
 
-- 更多 AI 技术实战、独立造物（如 [MirrorBrain](https://github.com/ericperfect/MirrorBrain) / MirrorPress）与工程师视角的清醒思考，可关注我的个人自媒体（公众号 / 知乎 / 小红书同名）：**「硅基镜像埃里克」**。
+- 更多 AI 技术实战、独立造物（如 [MirrorBrain](https://github.com/ericperfect/MirrorBrain) / AgentPress）与工程师视角的清醒思考，可关注我的个人自媒体（公众号 / 知乎 / 小红书同名）：**「硅基镜像埃里克」**。
 - 开源协议：[MIT License](LICENSE)

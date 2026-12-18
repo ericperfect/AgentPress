@@ -7,8 +7,8 @@
 - 必须由作者人工复核内容后，显式追加 --confirm 参数才会调用 gh issue create。
 
 用法：
-    uv run --python 3.11 python scripts/submit_opensource.py posts/2026-01-hello-mirrorpress
-    uv run --python 3.11 python scripts/submit_opensource.py posts/2026-01-hello-mirrorpress --confirm
+    uv run --python 3.11 python scripts/submit_opensource.py posts/2026-01-hello-agentpress
+    uv run --python 3.11 python scripts/submit_opensource.py posts/2026-01-hello-agentpress --confirm
 """
 
 from __future__ import annotations
@@ -58,7 +58,7 @@ def find_gh() -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="开源项目外部渠道（阮一峰周刊 / HelloGitHub）自荐助手")
-    parser.add_argument("post_dir", help="文章目录，例如 posts/2026-01-hello-mirrorpress")
+    parser.add_argument("post_dir", help="文章目录，例如 posts/2026-01-hello-agentpress")
     parser.add_argument(
         "--confirm",
         action="store_true",

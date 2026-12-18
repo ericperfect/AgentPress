@@ -6,7 +6,7 @@
 
 ```json
 {
-  "kicker": "MIRRORPRESS · AI TECH",
+  "kicker": "AGENTPRESS · AI TECH",
   "post_type": "opensource",
   "xhs_title": "不超过20字的小红书标题",
   "wechat_summary": "一句话微信转发卡片摘要（建议 ≤54 字）",

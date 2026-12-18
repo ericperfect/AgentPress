@@ -1,5 +1,5 @@
 {
-  "kicker": "MIRRORPRESS · AI WORKFLOW",
+  "kicker": "AGENTPRESS · AI WORKFLOW",
   "post_type": "tech",
   "xhs_title": "开源了我的AI多平台发文工作流",
   "wechat_summary": "一份 Markdown 源稿，纯标准库 10 秒渲染全套暗黑卡片与封面，质检并自动推送多平台草稿箱。",
@@ -12,7 +12,7 @@
     "自媒体运营"
   ],
   "covers": {
-    "badge": "OPEN SOURCE · MIRRORPRESS",
+    "badge": "OPEN SOURCE · AGENTPRESS",
     "title": "一份源稿，全自动<hl>一鱼三吃</hl>",
     "subtitle": "AI Skill + 零依赖暗黑出图 + 隐私合规质检 + 多端草稿箱同步",
     "footer_tag": "开源内容自动化工作台"
@@ -45,7 +45,7 @@
     },
     {
       "type": "bullets",
-      "title": "<hl>MirrorPress</hl> 帮你省掉哪 3 件事？",
+      "title": "<hl>AgentPress</hl> 帮你省掉哪 3 件事？",
       "lead": "不靠脆弱爬虫，每一步都本地可控、透明、可复现",
       "items": [
         {
@@ -72,7 +72,7 @@
       "summary": [
         "纯本地开源（MIT），不依赖收费排版 SaaS 或脆弱网页爬虫",
         "完整内置 5 种 3:4 卡片版式、双比例封面与合规隐私拦截器",
-        "项目名 MirrorPress 已开源，欢迎独立创作者按需魔改"
+        "项目名 AgentPress 已开源，欢迎独立创作者按需魔改"
       ],
       "question": "你做多平台内容分发时，最耗时间的是哪一步？评论区聊聊"
     }

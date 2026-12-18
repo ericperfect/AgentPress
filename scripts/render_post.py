@@ -9,7 +9,7 @@
   5. 一站式本地验收画廊：preview.html（含合规质检、配图/封面/卡片预览、三端元数据与纯净文案一键复制）
 
 用法：
-    uv run --python 3.11 python scripts/render_post.py posts/2026-01-hello-mirrorpress
+    uv run --python 3.11 python scripts/render_post.py posts/2026-01-hello-agentpress
 """
 
 from __future__ import annotations

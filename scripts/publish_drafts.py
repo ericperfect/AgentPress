@@ -14,10 +14,10 @@
 6. 严格遵守人工终审铁律：所有平台只推草稿箱，绝不自动点击公开发布
 
 用法：
-    uv run --python 3.11 python scripts/publish_drafts.py posts/2026-01-hello-mirrorpress
-    uv run --python 3.11 python scripts/publish_drafts.py posts/2026-01-hello-mirrorpress --check-only
-    uv run --python 3.11 python scripts/publish_drafts.py posts/2026-01-hello-mirrorpress --dry-run
-    uv run --python 3.11 python scripts/publish_drafts.py posts/2026-01-hello-mirrorpress --open-xhs
+    uv run --python 3.11 python scripts/publish_drafts.py posts/2026-01-hello-agentpress
+    uv run --python 3.11 python scripts/publish_drafts.py posts/2026-01-hello-agentpress --check-only
+    uv run --python 3.11 python scripts/publish_drafts.py posts/2026-01-hello-agentpress --dry-run
+    uv run --python 3.11 python scripts/publish_drafts.py posts/2026-01-hello-agentpress --open-xhs
 """
 
 from __future__ import annotations
@@ -529,7 +529,7 @@ def resolve_platforms(arg_platforms: str, post_dir: Path) -> List[str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="全自动质检、出图并同步多平台草稿箱（基于 WechatSync v2）")
-    parser.add_argument("post_dir", help="文章目录，例如 posts/2026-01-hello-mirrorpress")
+    parser.add_argument("post_dir", help="文章目录，例如 posts/2026-01-hello-agentpress")
     parser.add_argument(
         "-p",
         "--platforms",
