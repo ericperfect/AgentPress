@@ -257,23 +257,67 @@
       await humanWait(280, 500);
     }
 
-    // Type each #topic and select from Xiaohongshu's real topic suggestion popover
+    // Type each #topic and select ONLY from Xiaohongshu's real floating autocomplete popover
+    // (never click the static gray recommended-tag pills below the editor, which append a
+    // second blue tag without replacing the typed plain-text `#tag`).
+    const isFloatingPopoverEl = (el) => {
+      if (!el || !isVisible(el) || editor.contains(el)) return false;
+      if (el.closest("#d-portal, .tippy-box, [role='listbox'], .ql-mention-list-container, [class*='mention'], [class*='suggest'], [class*='popover'], [class*='dropdown'], [class*='topic-list']")) {
+        return true;
+      }
+      let cur = el;
+      for (let d = 0; d < 6 && cur && cur !== document.body; d++) {
+        const st = window.getComputedStyle(cur);
+        if (st.position === "fixed" || (st.position === "absolute" && Number(st.zIndex || 0) >= 10)) {
+          return true;
+        }
+        cur = cur.parentElement;
+      }
+      return false;
+    };
+
+    const findTopicAutocompleteItem = (tag) => {
+      const direct = Array.from(
+        document.querySelectorAll(
+          '.ql-mention-list-item, [class*="mention"] li, [class*="suggest"] [class*="item"], [class*="topic-list"] [class*="item"], [class*="topic"] li, #d-portal [class*="item"], #d-portal li'
+        )
+      ).find((el) => isFloatingPopoverEl(el) && (el.textContent || "").includes(tag));
+      if (direct) return direct;
+
+      return findElementsByExactOrPartialText(`#${tag}`, document, "li, div, span").find(isFloatingPopoverEl) || null;
+    };
+
     let tagsResolved = 0;
     if (tags.length) {
       await insertTextIntoEditor(editor, "\n\n");
       for (const tag of tags.slice(0, 10)) {
         await insertTextIntoEditor(editor, `#${tag}`);
-        await sleep(750);
-        // Look for topic suggestion popover item
-        const popoverItem =
-          document.querySelector('[class*="topic"] li, [class*="mention"] li, .ql-mention-list-item, [class*="suggest"] [class*="item"]') ||
-          findElementsByExactOrPartialText(`#${tag}`, document, "li, div, span").find(
-            (el) => isVisible(el) && !editor.contains(el)
-          );
+        let popoverItem = null;
+        for (let w = 0; w < 8 && !popoverItem; w++) {
+          await sleep(160);
+          popoverItem = findTopicAutocompleteItem(tag);
+        }
         if (popoverItem && isVisible(popoverItem)) {
           popoverItem.click();
           tagsResolved++;
-          await humanWait(260, 480);
+          await humanWait(280, 480);
+          // Safety dedup: if Xiaohongshu appended a blue chip without replacing the preceding plain text `#tag`, strip that stray text node
+          const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
+          const plainNeedle = `#${tag}`;
+          let tn;
+          while ((tn = walker.nextNode())) {
+            const parentEl = tn.parentElement;
+            const isTopicChip = parentEl && (parentEl.matches("a, [data-topic], [class*='topic'], [class*='mention']") || parentEl.closest("a, [data-topic], [class*='topic'], [class*='mention']"));
+            if (!isTopicChip && tn.nodeValue && tn.nodeValue.includes(plainNeedle)) {
+              const nextSib = tn.nextSibling;
+              const nextTxt = nextSib?.textContent || "";
+              if (nextTxt.trim().startsWith(plainNeedle)) {
+                tn.nodeValue = tn.nodeValue.replace(plainNeedle, "");
+                editor.dispatchEvent(new InputEvent("input", { bubbles: true }));
+                break;
+              }
+            }
+          }
         } else {
           await insertTextIntoEditor(editor, " ");
           await humanWait(180, 340);
