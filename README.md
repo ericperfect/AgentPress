@@ -6,12 +6,13 @@
 
 <p>Connect Codex, Cursor, Claude Code, Antigravity, Gemini CLI, WorkBuddy, or any local AI Agent / Harness to automate multi-platform rewriting, cover &amp; 3:4 card generation, compliance gating, and one-click sync of covers, topics, and collections to WeChat, Zhihu, Xiaohongshu, and more — ready for final publish (100% local, no cloud cookies, physically draft-only; also works standalone in Chrome with zero CLI).</p>
 
+[![Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-Install_Extension-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/jbmdbnlhddkagfbdmjkdeldhphppgmdj)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-22d3ee.svg)](LICENSE)
 [![Agent & MCP Ready](https://img.shields.io/badge/Agent%20%2F%20MCP-Streamable_HTTP_7MB_Go-0ea5e9.svg)](#mode-1-local-ai-agent--harness-mcp--skill-recommended)
 [![Zero Python/Node](https://img.shields.io/badge/Runtime-0_Python_%7C_0_Node-00f0b5.svg)](#quick-start)
 [![Extensible Platforms](https://img.shields.io/badge/Platforms-WeChat_%7C_Zhihu_%7C_XHS_%2B_Extensible-6366f1.svg)](#extensible-multi-platform-architecture)
 
-[简体中文](README.zh-CN.md) · [English](README.md)
+[Chrome Web Store](https://chromewebstore.google.com/detail/jbmdbnlhddkagfbdmjkdeldhphppgmdj) · [简体中文](README.zh-CN.md) · [English](README.md) · [Privacy Policy](PRIVACY.md)
 
 <br/>
 
@@ -28,7 +29,7 @@ Publishing technical content across multiple creator platforms usually wastes an
 **AgentPress** turns multi-platform content production into an **Agent-native local pipeline** (Chrome MV3 Extension + optional ~7MB standalone Go Streamable HTTP MCP bridge, zero Python / zero Node):
 
 1. **Agent & Harness Native (MCP + Agent Skill)**: Ships with [`.agents/skills/content-publish/SKILL.md`](.agents/skills/content-publish/SKILL.md), [AGENTS.md](AGENTS.md), and **11 strictly draft-only MCP tools** for **Codex, Cursor, Claude Code, Antigravity, Gemini CLI, and WorkBuddy** — let your agent inspect live platform collections/columns, rewrite 1 source Markdown per platform, pass compliance checks, and sync Canvas-rendered covers/cards straight into your draft boxes.
-2. **Automated Visual Assets & Full Platform Options**: Browser-native Canvas 2D renders 3 curated themes (**Cyber Dark**, **Apple Light**, **Warm Editorial**) into 2.35:1 WeChat covers (`1800×766`), 16:9 Zhihu covers (`1600×900`), and 5 structured 3:4 card layouts (`1080×1440`) — plus live 1:1 previews before syncing so you never bounce between backend tabs to fix typos.
+2. **Automated Visual Assets & Full Platform Options**: Browser-native Canvas 2D renders 3 curated themes (**Cyber Dark**, **Apple Light**, **Warm Editorial**) into 2.35:1 WeChat covers (`1800×766`), 16:9 Zhihu covers (`1600×900`), and 6 structured 3:4 card layouts (`1080×1440`, including `showcase` product screenshot cards) — plus live 1:1 previews (with inline body image passthrough & adaptive zoom) before syncing so you never bounce between backend tabs to fix typos.
 3. **Real-Time Compliance & Local Privacy Gate**: Scans covers, bodies, custom HTML, tags, and all cards to block forbidden words, URLs in Xiaohongshu, `>20`-char titles, clickable WeChat links, local paths, secret tokens, and your private local blocklist.
 4. **Physically Draft-Only / Fill-Only & 100% Local**: Zero automated live publishing anywhere in the codebase. Cookies, drafts, avatars, and privacy lists never leave your machine; final publishing is always clicked by the human creator.
 5. **Standalone Zero-CLI Mode Included**: Don't run a local agent? Use the Chrome extension standalone with built-in rule splitting or copy the self-contained AI prompt (`prompts/multi-platform-adapt.md`) for any web LLM.
@@ -39,7 +40,9 @@ Publishing technical content across multiple creator platforms usually wastes an
 
 ### Mode 1: Local AI Agent / Harness (MCP + Skill, Recommended)
 
-1. Load the Chrome extension: download `agentpress-extension-v0.2.2.zip` from [GitHub Releases](https://github.com/ericperfect/AgentPress/releases) and unzip it anywhere (or clone this repo and use `extension/`), then open `chrome://extensions/` → enable **Developer Mode** → **Load unpacked**.
+1. Install the Chrome extension:
+   - **Recommended (1-Click Install & Auto-Updates)**: Install directly from the **[Chrome Web Store](https://chromewebstore.google.com/detail/jbmdbnlhddkagfbdmjkdeldhphppgmdj)**;
+   - **Offline / Manual Sideload**: Download `agentpress-extension-v0.2.2.zip` from [GitHub Releases](https://github.com/ericperfect/AgentPress/releases) and unzip it anywhere (or clone this repo and use `extension/`), then open `chrome://extensions/` → enable **Developer Mode** → **Load unpacked**.
 2. Run the ~7MB standalone Go MCP bridge (zero Python/Node; binds `127.0.0.1:9533` only; config auto-saved to `~/.agentpress/config.json`; supports user-level background autostart via `install` / `uninstall` with **zero admin/UAC required**):
    - **Option A (Recommended — Prebuilt Single Binary, place in ANY permanent folder)**: Download from [GitHub Releases](https://github.com/ericperfect/AgentPress/releases):
      - **Windows**: `agentpress-bridge-windows-amd64.exe` — double-click to run once, or run `.\agentpress-bridge-windows-amd64.exe install` for silent windowless login autostart (`uninstall` to remove)
@@ -57,7 +60,7 @@ Publishing technical content across multiple creator platforms usually wastes an
 
 ### Mode 2: Standalone Chrome Extension (Zero CLI / Web LLMs)
 
-1. Load the Chrome extension above and click the **AgentPress** toolbar icon → **Open Multi-Platform Studio**.
+1. Install the Chrome extension from the **[Chrome Web Store](https://chromewebstore.google.com/detail/jbmdbnlhddkagfbdmjkdeldhphppgmdj)** (or load the unpacked release zip above) and click the **AgentPress** toolbar icon → **Open Multi-Platform Studio**.
 2. Paste 1 source Markdown in **Source & Import**, run the local rule splitter (or copy the AI adaptation prompt for any web LLM and paste back the JSON), confirm your visual theme & previews, and click **Fill Selected Draft Boxes**.
 
 ---

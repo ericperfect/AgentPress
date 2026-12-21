@@ -6,12 +6,13 @@
 
 <p>接入 Codex / Cursor / Claude Code / Antigravity / Gemini CLI / WorkBuddy 等任意本地 Agent / Harness，让 AI 全自动帮你完成多平台改写、封面与 3:4 卡片出图、红线隐私质检，并把封面、话题、合集一键同步到公众号、知乎、小红书等多个平台草稿箱，确认即发（100% 本地运行、不传 Cookie、物理防误发；也支持零命令行纯浏览器独立使用）。</p>
 
+[![Chrome Web Store](https://img.shields.io/badge/Chrome_Web_Store-一键安装扩展-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/jbmdbnlhddkagfbdmjkdeldhphppgmdj)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-22d3ee.svg)](LICENSE)
 [![Agent & MCP Ready](https://img.shields.io/badge/Agent%20%2F%20MCP-Streamable_HTTP_7MB_Go-0ea5e9.svg)](#模式一本地-ai-agent--harness-直连mcp--skill推荐)
 [![Zero Python/Node](https://img.shields.io/badge/Runtime-0_Python_%7C_0_Node-00f0b5.svg)](#快速开始)
 [![Extensible Platforms](https://img.shields.io/badge/Platforms-WeChat_%7C_Zhihu_%7C_XHS_%2B_Extensible-6366f1.svg)](#可扩展多平台架构)
 
-[简体中文](README.zh-CN.md) · [English](README.md)
+[Chrome 应用商店一键安装](https://chromewebstore.google.com/detail/jbmdbnlhddkagfbdmjkdeldhphppgmdj) · [简体中文](README.zh-CN.md) · [English](README.md) · [隐私政策](PRIVACY.md)
 
 <br/>
 
@@ -32,7 +33,7 @@
 
 **AgentPress** 直接把多平台内容生产变成 **AI Agent 原生可驱动的本地流水线**：
 1. **AI Agent / Harness 原生驱动（MCP + Skill）**：配一个 ~7MB 单文件 Go MCP 桥（零 Python / 零 Node，标准 `http://127.0.0.1:9533/mcp`）和内置 [SKILL.md](.agents/skills/content-publish/SKILL.md)，让 Codex / Cursor / Claude Code / Antigravity / Gemini CLI / WorkBuddy 一句话自动拉取真实后台合集与专栏、按平台差异改写、质检出图并一键同步到多平台草稿箱；
-2. **多平台全自动出图与全选项落位（附带本地预览确认）**：内置浏览器原生 Canvas 2D 渲染引擎，零依赖生成双比例封面与 5 种 3:4 卡片，同步补齐公众号封面/摘要/原创/合集、知乎 OSS 封面/表格/专栏/3 话题、小红书原生多图与蓝标 `#话题`，推前可在浏览器同屏挑风格、扫一眼确认不返工；
+2. **多平台全自动出图与全选项落位（附带本地预览确认）**：内置浏览器原生 Canvas 2D 渲染引擎，零依赖生成双比例封面与 6 种 3:4 卡片（含产品实拍/架构图展示卡 `showcase`），支持正文插图映射透传与公众号自适应缩放预览，同步补齐公众号封面/摘要/原创/合集、知乎 OSS 封面/表格/专栏/3 话题、小红书原生多图与蓝标 `#话题`，推前可在浏览器同屏挑风格、扫一眼确认不返工；
 3. **100% 本地安全闭环 + 零环境独立可用**：物理移除所有自动公开发布能力，Cookie、草稿与私有隐私词永不出本机；即使不用本地 Agent，单独装 Chrome 扩展也能靠内置规则拆分或复制提示词配合任意网页大模型独立完成全流程。
 
 ---
@@ -47,7 +48,7 @@
   - 无本地 Agent 时，支持浏览器纯前端规则拆分，或一键「复制 AI 改写提示词」发给任意网页大模型再导入 JSON（模板见 [prompts/multi-platform-adapt.md](prompts/multi-platform-adapt.md)）。
 - **三套视觉主题 + 浏览器原生 Canvas 2D 出图**：
   - 内置 **赛博暗黑（Linear / Vercel 风格）**、**极简苹果白（Apple Keynote 风格）**、**暖调杂志风（Editorial 风格）**，也支持 Agent 透传自定义配色、自定义实拍/架构图与自定义公众号 HTML；
-  - 零 Playwright 依赖，直接导出 2.35:1 公众号封面（`1800×766`）、16:9 知乎封面（`1600×900`）与 5 种 3:4 竖版卡片（`1080×1440`）。
+  - 零 Playwright 依赖，直接导出 2.35:1 公众号封面（`1800×766`）、16:9 知乎封面（`1600×900`）与 6 种 3:4 竖版卡片（`1080×1440`，含 `showcase` 实拍/架构展示卡）。
 - **实时红线与本地隐私硬拦截 + 推前快速预览**：
   - 全字段拦截小红书网址/导流禁词与超 20 字标题、公众号正文外链、本机绝对路径、密钥特征及本地私有隐私词表；
   - 附带微信 390px / 知乎 690px / 小红书卡片轮播实时预览，推前改字一眼定稿，省去推完切后台返工。
@@ -62,7 +63,9 @@
 
 **第一步：加载 Chrome 扩展并启动 ~7MB 单文件 Go 桥（零 Python / 零 Node）**
 
-1. 从 [GitHub Releases](https://github.com/ericperfect/AgentPress/releases) 下载 `agentpress-extension-v0.2.2.zip` 解压到任意文件夹（或 `git clone` 本仓库），在 Chrome `chrome://extensions/` 开启「开发者模式」→「加载已解压的扩展程序」选择解压目录（或 `extension/`）；
+1. 安装 Chrome 扩展（二选一）：
+   - **推荐（Chrome 应用商店一键安装 & 自动静默更新）**：直接前往 **[Chrome Web Store](https://chromewebstore.google.com/detail/jbmdbnlhddkagfbdmjkdeldhphppgmdj)** 点击「添加至 Chrome」；
+   - **离线 / 手动加载**：从 [GitHub Releases](https://github.com/ericperfect/AgentPress/releases) 下载 `agentpress-extension-v0.2.2.zip` 解压到任意文件夹（或 `git clone` 本仓库），在 Chrome `chrome://extensions/` 开启「开发者模式」→「加载已解压的扩展程序」选择解压目录（或 `extension/`）；
 2. 启动单文件 Go 桥（二选一；**长期使用推荐直接运行 `install` 注册用户级开机自启，无需管理员权限且 Windows 无黑框**）：
    - **方式 A（推荐，直接下载预编译单文件，放任意目录即可运行）**：
      前往 [GitHub Releases](https://github.com/ericperfect/AgentPress/releases) 下载对应系统的单文件，**存到桌面 / 下载目录 / `~/bin` 等任意固定位置即可（无需放进源码目录，配置自动保存在 `~/.agentpress/config.json`）**：
@@ -147,7 +150,7 @@ claude mcp add --transport http agentpress http://127.0.0.1:9533/mcp \
 ### 模式二：纯浏览器零环境独立模式（适合非开发者 / 网页大模型）
 
 无需运行任何命令行或本地桥：
-1. 在 Chrome 加载扩展后，点击工具栏 **AgentPress** 图标 → **「🎨 打开多平台创作工作台」**；
+1. 在 **[Chrome 应用商店](https://chromewebstore.google.com/detail/jbmdbnlhddkagfbdmjkdeldhphppgmdj)** 安装扩展（或手动加载 Releases 压缩包）后，点击工具栏 **AgentPress** 图标 → **「🎨 打开多平台创作工作台」**；
 2. 在 **「📝 源稿与导入」** 贴入你的 1 份源稿 → 点 **「按规则生成多端草稿」**，或点 **「复制 AI 改写提示词」** 发给任意网页大模型后再点 **「导入 JSON 并预览」**；
 3. 挑定视觉风格并确认质检绿灯 → 点 **「一键填入草稿箱 →」** 勾选目标平台即可。
 
@@ -175,7 +178,7 @@ AgentPress 底层采用模块化注册架构，**不将平台数量写死**。�
 | **扩展权限范围** | 申请 `<all_urls>` 全局读写权限 | 严格最小 `host_permissions`，仅限已接入的创作者平台域名 |
 | **防误发与风控底线** | 逆向加密接口或提供无人值守自动发布 | **物理移除所有自动发布逻辑**；小红书采用真实页面确定性填表（0 额外模型 Token） |
 
-详细隐私声明见 [docs/PRIVACY_POLICY.md](docs/PRIVACY_POLICY.md)。
+详细隐私声明见 [PRIVACY.md](PRIVACY.md)。
 
 ---
 
@@ -186,7 +189,7 @@ AgentPress/
 ├── AGENTS.md                            # AI 常驻规则：安全边界、多平台红线与开发约定
 ├── .agents/skills/content-publish/      # AI Agent 完整执行 Skill（Codex/Gemini/WorkBuddy/Antigravity/Cursor 通用）
 │   ├── SKILL.md                         # 两种模式用法、11 个 MCP 工具、5 步执行 SOP 与平台扩展指南
-│   └── references/cards-schema.md       # 一源多端 JSON 协议与 5 种 3:4 卡片版式速查
+│   └── references/cards-schema.md       # 一源多端 JSON 协议与 6 种 3:4 卡片版式速查
 ├── prompts/
 │   └── multi-platform-adapt.md          # 独立可复制的多平台适配提示词模板（与 Studio 内置一致）
 ├── extension/                           # Chrome MV3 扩展（零外部框架依赖，加载即用）

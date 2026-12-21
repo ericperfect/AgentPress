@@ -6,7 +6,9 @@ AgentPress 提供两种开箱即用的运行方式，均 **无需安装 Python�
 
 ## 模式一：浏览器零环境独立模式（面向所有创作者 / 网页大模型用户）
 
-1. 从 [GitHub Releases](https://github.com/ericperfect/AgentPress/releases) 下载 `agentpress-extension-v0.2.1.zip` 解压到本机任意文件夹（或克隆本仓库使用 `extension/` 目录）；
+1. 安装 Chrome 扩展（二选一）：
+   - **推荐（一键安装并自动更新）**：直接前往 **[Chrome 应用商店](https://chromewebstore.google.com/detail/jbmdbnlhddkagfbdmjkdeldhphppgmdj)** 点击「添加至 Chrome」（安装后可直接跳到第 4 步）；
+   - **离线 / 开发者手动加载**：从 [GitHub Releases](https://github.com/ericperfect/AgentPress/releases) 下载 `agentpress-extension-v0.2.2.zip` 解压到本机任意文件夹（或克隆本仓库使用 `extension/` 目录）；
 2. 打开 Chrome 地址栏输入 `chrome://extensions/`，开启右上角 **「开发者模式」**；
 3. 点击 **「加载已解压的扩展程序」**，选择刚刚解压的文件夹（或本仓库 `extension/` 目录）；
 4. 点击浏览器工具栏的 **AgentPress** 图标 → 点击 **「🎨 打开 1:1 多平台创作预览台」**；
@@ -107,4 +109,4 @@ AgentPress 提供两种开箱即用的运行方式，均 **无需安装 Python�
 uv run --python 3.11 python scripts/pack_extension.py
 ```
 
-自动校验 MV3 清单与安全边界，输出 `dist/agentpress-extension-v0.2.1.zip`，配套隐私声明见 [PRIVACY_POLICY.md](PRIVACY_POLICY.md)。
+自动校验 MV3 清单与安全边界，输出 `dist/agentpress-extension-v0.2.2.zip`，配套隐私声明见 [PRIVACY.md](../PRIVACY.md)。
