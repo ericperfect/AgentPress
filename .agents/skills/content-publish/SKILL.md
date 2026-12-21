@@ -53,10 +53,13 @@ description: >-
 
 ---
 
-## 二、AgentPress MCP 全部 11 个工具清单（仅草稿 / 填表模式）
+## 二、AgentPress MCP 全部 12 个工具清单（仅草稿 / 填表模式，内置嵌入式 Skill）
+
+> **两层 Skill 配合**：核心 5 步 SOP、三平台红线与 6 种卡片协议已通过 `//go:embed` 内置在 Go MCP 桥（握手 `initialize.instructions` + 工具 `press_read_skill`），客户端即使未安装本外部 Skill 文件也可开箱按需读取；本文件作为外部总控 Skill 可选装入客户端以强化流程触发。
 
 | MCP 工具名 | 用途说明 |
 | :--- | :--- |
+| `press_read_skill` | 按需读取内置于 MCP 桥的完整规范文档（`workflow` / `platforms` / `cards` / `all`），纯本地秒回，不依赖扩展转发 |
 | `press_status` | 检查 Chrome 扩展连接状态、已注册目标平台清单（`registeredPlatforms`）及实时登录态 |
 | `press_list_options` | 实时拉取各已登录平台后台真实选项（公众号合集、知乎专栏、小红书合集与关联活动等；传 `platform="all"` 或指定平台 ID） |
 | `press_check_compliance` | 执行多平台合规红线与浏览器本地隐私屏蔽词表质检（支持 `cover`、`wechat_digest`、`wechat_html`、`cards`、`extra_blocklist`、`target_platforms` 与扩展 `platforms` 映射） |

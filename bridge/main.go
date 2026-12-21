@@ -27,7 +27,7 @@ import (
 )
 
 const (
-	bridgeVersion = "0.2.2"
+	bridgeVersion = "0.2.3"
 	defaultPort   = 9533
 )
 
@@ -536,6 +536,7 @@ func (s *BridgeServer) handleMCP(w http.ResponseWriter, r *http.Request) {
 			"protocolVersion": "2025-03-26",
 			"capabilities":    map[string]any{"tools": map[string]any{}},
 			"serverInfo":      map[string]any{"name": "agentpress-bridge", "version": bridgeVersion},
+			"instructions":    mcpInstructions,
 		}, nil)
 	case "notifications/initialized":
 		w.WriteHeader(http.StatusAccepted)
@@ -545,14 +546,29 @@ func (s *BridgeServer) handleMCP(w http.ResponseWriter, r *http.Request) {
 		writeJSONRPC(map[string]any{"tools": listMCPTools()}, nil)
 	case "tools/call":
 		toolName, _ := req.Params["name"].(string)
+		rawArgs, _ := req.Params["arguments"].(map[string]any)
+		if rawArgs == nil {
+			rawArgs = map[string]any{}
+		}
+		if toolName == "press_read_skill" {
+			topic, _ := rawArgs["topic"].(string)
+			doc, err := readEmbeddedSkill(topic)
+			if err != nil {
+				writeJSONRPC(map[string]any{
+					"isError": true,
+					"content": []map[string]any{{"type": "text", "text": err.Error()}},
+				}, nil)
+				return
+			}
+			writeJSONRPC(map[string]any{
+				"content": []map[string]any{{"type": "text", "text": doc}},
+			}, nil)
+			return
+		}
 		rpcMethod, allowed := toolRPCMap[toolName]
 		if !allowed {
 			writeJSONRPC(nil, map[string]any{"code": -32601, "message": "Unknown tool: " + toolName})
 			return
-		}
-		rawArgs, _ := req.Params["arguments"].(map[string]any)
-		if rawArgs == nil {
-			rawArgs = map[string]any{}
 		}
 		if toolName == "xhs_fill_note" {
 			if t, _ := rawArgs["title"].(string); len([]rune(strings.TrimSpace(t))) > 20 {

@@ -24,6 +24,21 @@ var toolRPCMap = map[string]string{
 func listMCPTools() []mcpTool {
 	return []mcpTool{
 		{
+			Name:        "press_read_skill",
+			Description: "按需读取内置在 MCP 桥里的 AgentPress 完整创作规范与协议文档（零额外 Skill 安装即可开箱使用，纯本地秒回）。首次起草或不确定卡片 JSON / 平台红线时调用。",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"topic": map[string]any{
+						"type":        "string",
+						"enum":        []string{"workflow", "platforms", "cards", "all"},
+						"default":     "workflow",
+						"description": "要读取的规范模块：workflow（5步标准协作 SOP）| platforms（公众号/知乎/小红书差异化与红线规则）| cards（press_open_studio 协议、6种3:4卡片版式与4种自由透传）| all（完整合集）",
+					},
+				},
+			},
+		},
+		{
 			Name:        "press_status",
 			Description: "检查 AgentPress Chrome 扩展连接状态、已注册目标平台清单及各平台实时登录态（仅草稿模式；当前内置微信公众号、知乎、小红书，可扩展更多平台）。",
 			InputSchema: map[string]any{"type": "object", "properties": map[string]any{}},

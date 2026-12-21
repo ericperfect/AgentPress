@@ -112,12 +112,16 @@ func TestStreamableHTTPMCPToExtensionRoundTrip(t *testing.T) {
 	if resMap["protocolVersion"] != "2025-03-26" {
 		t.Fatalf("unexpected protocolVersion: %v", resMap["protocolVersion"])
 	}
+	instr, _ := resMap["instructions"].(string)
+	if !strings.Contains(instr, "press_read_skill") || !strings.Contains(instr, "press_check_compliance") {
+		t.Fatalf("expected MCP initialize instructions with embedded workflow, got: %q", instr)
+	}
 
 	// 2. tools/list
 	listRes := callMCP(map[string]any{"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
 	tools := listRes["result"].(map[string]any)["tools"].([]any)
-	if len(tools) != 11 {
-		t.Fatalf("expected 11 draft-only MCP tools, got %d", len(tools))
+	if len(tools) != 12 {
+		t.Fatalf("expected 12 draft-only MCP tools (incl. press_read_skill), got %d", len(tools))
 	}
 
 	// 3. tools/call -> xhs_fill_note >20 char title rejected
@@ -300,5 +304,59 @@ func TestShutdownEndpointRequiresBearerToken(t *testing.T) {
 	_ = resp.Body.Close()
 	if resp.StatusCode != http.StatusOK || !called {
 		t.Fatalf("expected 200 and called=true, got %d (called=%v)", resp.StatusCode, called)
+	}
+}
+
+func TestEmbeddedSkillsWorkWithoutExtensionConnected(t *testing.T) {
+	token := "ap_skill_test_tok"
+	srv := NewBridgeServer(token)
+	ts := httptest.NewServer(srv.Handler())
+	defer ts.Close()
+
+	callSkill := func(topic string) map[string]any {
+		body, _ := json.Marshal(map[string]any{
+			"jsonrpc": "2.0",
+			"id":      1,
+			"method":  "tools/call",
+			"params": map[string]any{
+				"name":      "press_read_skill",
+				"arguments": map[string]any{"topic": topic},
+			},
+		})
+		req, _ := http.NewRequest(http.MethodPost, ts.URL+"/mcp", bytes.NewReader(body))
+		req.Header.Set("Authorization", "Bearer "+token)
+		req.Header.Set("Content-Type", "application/json")
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		var out map[string]any
+		_ = json.NewDecoder(resp.Body).Decode(&out)
+		return out["result"].(map[string]any)
+	}
+
+	for _, tc := range []struct {
+		topic   string
+		mustHit string
+	}{
+		{"workflow", "press_sync_studio_draft"},
+		{"platforms", "最多 3 个精准话题"},
+		{"cards", `"type": "showcase"`},
+		{"all", "asset_paths"},
+	} {
+		res := callSkill(tc.topic)
+		if res["isError"] == true {
+			t.Fatalf("press_read_skill(%q) unexpectedly errored: %v", tc.topic, res)
+		}
+		txt := res["content"].([]any)[0].(map[string]any)["text"].(string)
+		if !strings.Contains(txt, tc.mustHit) {
+			t.Fatalf("press_read_skill(%q) missing %q", tc.topic, tc.mustHit)
+		}
+	}
+
+	bad := callSkill("nonexistent")
+	if bad["isError"] != true {
+		t.Fatalf("expected unknown skill topic to return isError=true, got %v", bad)
 	}
 }

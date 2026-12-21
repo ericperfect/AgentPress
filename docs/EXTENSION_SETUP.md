@@ -93,13 +93,14 @@ AgentPress 提供两种开箱即用的运行方式，均 **无需安装 Python�
   }
   ```
 
-### 4. 全部 11 个仅草稿 MCP 工具
+### 4. 全部 12 个仅草稿 MCP 工具（内置嵌入式 Skill，零额外安装）
 
+- **内置规则按需读取**：`press_read_skill`（按 `workflow` / `platforms` / `cards` / `all` 纯本地秒回完整 SOP、三平台红线与 6 种卡片 Schema，配合 MCP `initialize.instructions` 握手指引，所有客户端不装外部 Skill 文件也能开箱即用）
 - **状态、后台选项与质检**：`press_status` / `press_list_options` / `press_check_compliance`
 - **1:1 终审台双向联动与一键同步**：`press_open_studio` / `press_get_studio_draft` / **`press_sync_studio_draft`**（作者确认后直接以浏览器原生 Canvas 导出高清封面与 3:4 卡片并填入所选平台草稿箱，无需先在磁盘生成 PNG）
 - **单平台仅草稿直调**：`wechat_save_draft` / `wechat_set_keyword_reply` / `wechat_open_editor` / `zhihu_save_draft`（最多 3 话题）/ `xhs_fill_note`（原生 `target=image` 多图填表，严格 `fill_only` 尊重页面 closed Shadow DOM，填完自动滚到底部由人亲手点击「暂存离开」或「发布」）
 
-推荐让你的 AI 客户端加载本仓库的 Skill（[`.agents/skills/content-publish/SKILL.md`](../.agents/skills/content-publish/SKILL.md)），或从 Studio「📝 源稿与导入」页签右下角点 **「📋 复制 Harness 协作提示词」** 交给 AI。
+可选增强：也可将仓库里的 [`.agents/skills/content-publish/SKILL.md`](../.agents/skills/content-publish/SKILL.md) 装到你的全局 skills 目录，进一步提高 Codex / Antigravity / Cursor 的流程触发稳定性。
 
 ---
 
