@@ -110,7 +110,7 @@
           </p>
           <ol class="harness-steps">
             <li><strong>探查环境：</strong>AI 调用 <code>press_status</code> 与 <code>press_list_options</code> 获取已接入平台、登录态及后台合集/专栏/活动。</li>
-            <li><strong>一源多端改写 + 质检：</strong>AI 遵循仓库 Skill（<code>.agents/skills/content-publish/SKILL.md</code>）改写并调 <code>press_check_compliance</code>（0 错误通过）。</li>
+            <li><strong>一源多端改写 + 质检：</strong>AI 通过 MCP 内置 <code>press_read_skill</code>（可选搭配 <code>.agents/skills/agentpress/SKILL.md</code>）改写并调 <code>press_check_compliance</code>（0 错误通过）。</li>
             <li><strong>直推本页终审：</strong>AI 调用 <code>press_open_studio</code> 自动把多端成稿推送到此页面并跳转 1:1 预览；你确认后再由你或 AI 仅填入草稿箱（物理无自动发布）。</li>
           </ol>
         </div>

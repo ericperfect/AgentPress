@@ -690,7 +690,7 @@ export function buildHarnessPrompt(sourceMd, { targetPlatforms = null } = {}) {
     .map((pid) => {
       if (pid === "weixin") return "微信公众号正文去可点击外链转文末纯文本 + 回复关键词引导";
       if (pid === "zhihu") return "知乎保留可点击外链与深度对比表";
-      if (pid === "xiaohongshu") return "小红书标题严格 ≤20 字、零网址、零站外导流禁词，并生成 4–6 张 3:4 卡片结构 JSON";
+      if (pid === "xiaohongshu") return "小红书标题严格 ≤20 字、零网址、零站外导流禁词，并生成 5–8 张 3:4 卡片结构 JSON（含 showcase 展示卡）";
       const meta = getPlatform(pid);
       return `${meta?.name || pid} 写入 platforms["${pid}"]`;
     })
@@ -699,7 +699,7 @@ export function buildHarnessPrompt(sourceMd, { targetPlatforms = null } = {}) {
     .map((pid) => `\`${getPlatform(pid)?.mcpTool || `${pid}_save_draft`}\``)
     .join(" / ");
 
-  return `请使用已接入的 **AgentPress MCP**（并遵循项目 \`.agents/skills/content-publish/SKILL.md\` 规范）完成本次「一源多端」多平台适配与 1:1 预览准备：
+  return `请使用已接入的 **AgentPress MCP**（先按需调 \`press_read_skill\` 读取内置规范，或遵循可选客户端 Skill \`.agents/skills/agentpress/SKILL.md\`）完成本次「一源多端」多平台适配与 1:1 预览准备：
 
 1. 先调用 \`press_status\` 和 \`press_list_options\`，确认当前已注册平台、登录态以及后台真实的合集/专栏/活动选项。
 2. 基于下方唯一源稿，仅针对本次勾选的 ${targets.length} 个目标平台 \`${JSON.stringify(targets)}\` 完成差异化改写（${ruleNotes}）。

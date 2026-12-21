@@ -1,6 +1,6 @@
 # AgentPress 多平台内容适配通用提示词（一源多端）
 
-> 本提示词与 **AgentPress Studio（「📝 源稿与导入」→「复制 AI 改写提示词」）** 以及 **`.agents/skills/content-publish/SKILL.md`** 保持同一套数据结构与协议。
+> 本提示词与 **AgentPress Studio（「📝 源稿与导入」→「复制 AI 改写提示词」）** 以及 MCP 内置规范（`press_read_skill` / 可选 `.agents/skills/agentpress/SKILL.md`）保持同一套数据结构与协议。
 > 可直接复制发给任意网页大模型（DeepSeek / ChatGPT / Gemini / 豆包 / Claude 等），也可交由本地 Harness / AI 编程助手（Codex / Gemini CLI / WorkBuddy / Antigravity / Cursor / Claude Code）结合 AgentPress MCP 执行。
 
 ---
@@ -42,7 +42,7 @@
 - **小红书图文 (`xiaohongshu` -> `xhs`)**：
   - 标题（`title`）严格 ≤ 20 字；正文（`body`）200–450 字（开头 2 行抓痛点 + 3–5 条清单 + 结尾 1 个互动提问）+ 5–8 个精准 `tags`（不含 `#` 号）；
   - **绝对禁词**（标题/正文/标签/所有卡片均严禁出现）：任何网址与域名（`http`/`https`/`.com`/`.org`/`.io` 等）、任何站外导流词（`微信`/`公众号`/`vx`/`V信`/`加我`/`私信领`/`私信发`/`主页领`/`扫码`/`二维码`/`关注同名`）；
-  - 输出 4–6 张 3:4 卡片（`cards` 数组）：首张固定 `cover`，中间按内容选 `compare` / `bullets` / `code`，末张固定 `ending`；文案支持 `<hl>高亮</hl>`、`<accent>点缀</accent>`、`<br>` 换行。
+  - 输出 5–8 张 3:4 卡片（`cards` 数组）：首张固定 `cover`，中间按内容选 `showcase`（实拍/架构图展示）/ `compare` / `bullets` / `code`，末张固定 `ending`；文案支持 `<hl>高亮</hl>`、`<accent>点缀</accent>`、`<br>` 换行。
 - **未来扩展平台（可选）**：如需同时输出掘金、CSDN、X、头条等平台，写入顶层 `platforms["<platform_id>"]`（包含 `title`、`markdown`、`tags`）。
 
 ### 2. 通用写作与合规铁律

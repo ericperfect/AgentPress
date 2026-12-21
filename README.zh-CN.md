@@ -32,7 +32,7 @@
 - **隐私与账号安全**：手写或用爬虫脚本发稿，稍不注意就会漏出本机路径/公司隐私词，或因逆向接口/盲目自动点发踩到平台风控红线。
 
 **AgentPress** 直接把多平台内容生产变成 **AI Agent 原生可驱动的本地流水线**：
-1. **AI Agent / Harness 原生驱动（MCP 内置技能 + 可选外部 Skill 两层配合）**：~7MB 单文件 Go MCP 桥直接内嵌 `initialize.instructions` 总控指引与 `press_read_skill` 按需读规范工具（**12 个仅草稿 MCP 工具**）——用户只需商店装扩展 + 下一个单文件桥，**不用克隆仓库也不用额外装 Skill 文件**，Codex / Cursor / Claude Code / Antigravity / Gemini CLI / WorkBuddy 在任意目录都能开箱读懂全套红线、卡片 Schema 并全自动跑完 5 步；仓库亦附带可选 [SKILL.md](.agents/skills/content-publish/SKILL.md) 供进阶强化触发；
+1. **AI Agent / Harness 原生驱动（MCP 内置技能 + 可选薄壳 Skill 两层配合）**：~7MB 单文件 Go MCP 桥直接内嵌 `initialize.instructions` 总控指引与 `press_read_skill` 按需读规范工具（**12 个仅草稿 MCP 工具**）——用户只需商店装扩展 + 下一个单文件桥，**不用克隆仓库也不用额外装 Skill 文件**，Codex / Cursor / Claude Code / Antigravity / Gemini CLI / WorkBuddy 在任意目录都能开箱读懂全套红线、卡片 Schema 并全自动跑完 5 步；仓库亦附带独立可拷贝的极简触发 Skill [`.agents/skills/agentpress/SKILL.md`](.agents/skills/agentpress/SKILL.md) 供进阶强化触发；
 2. **多平台全自动出图与全选项落位（附带本地预览确认）**：内置浏览器原生 Canvas 2D 渲染引擎，零依赖生成双比例封面与 6 种 3:4 卡片（含产品实拍/架构图展示卡 `showcase`），支持正文插图映射透传与公众号自适应缩放预览，同步补齐公众号封面/摘要/原创/合集、知乎 OSS 封面/表格/专栏/3 话题、小红书原生多图与蓝标 `#话题`，推前可在浏览器同屏挑风格、扫一眼确认不返工；
 3. **100% 本地安全闭环 + 零环境独立可用**：物理移除所有自动公开发布能力，Cookie、草稿与私有隐私词永不出本机；即使不用本地 Agent，单独装 Chrome 扩展也能靠内置规则拆分或复制提示词配合任意网页大模型独立完成全流程。
 
@@ -42,7 +42,7 @@
 
 - **AI Agent 原生工作流（12 个仅草稿 MCP 工具 + 内置嵌入式 Skill）**：
   - **第一层（内置在 MCP 中，零额外安装开箱即用）**：Go 桥在 MCP `initialize` 握手自带标准 5 步调用指引，并提供纯本地秒回工具 `press_read_skill(topic)`（`workflow` / `platforms` / `cards` / `all`），任何客户端连上即可按需读取平台红线与 6 种卡片协议；
-  - **第二层（可选外部总控 Skill）**：仓库同时提供 [`.agents/skills/content-publish/SKILL.md`](.agents/skills/content-publish/SKILL.md) 与 [AGENTS.md](AGENTS.md)，可按需安装到全局 skills 目录进一步提升触发稳定性；
+  - **第二层（可选极简触发 Skill）**：仓库同时提供单文件独立薄壳 [`.agents/skills/agentpress/SKILL.md`](.agents/skills/agentpress/SKILL.md)（零仓库相对路径依赖，可直接拷贝至全局 skills 目录强化触发，规则统一走 `press_read_skill` 不漂移）；
   - Agent 可自动探查登录态、拉取后台真实合集/专栏/活动、多端改写、跑全字段红线质检、推入浏览器供你确认，确认后通过 `press_sync_studio_draft` 直接触发浏览器导出高清封面与卡片并一键同步多平台草稿箱。
 - **一源多端自动适配（兼容网页 AI 与零模型规则拆分）**：
   - 只需提供 **1 份唯一源稿 Markdown**，自由勾选目标平台；
@@ -146,7 +146,7 @@ claude mcp add --transport http agentpress http://127.0.0.1:9533/mcp \
 **第三步：一句话交给 Agent 全自动执行（零额外 Skill 安装）**
 
 连上 MCP 后，Agent 在握手阶段即可读到标准总控指引并按需调用 `press_read_skill`：
-`press_status` & `press_list_options` → 按需 `press_read_skill` → 多平台改写 → `press_check_compliance` → `press_open_studio`（静默推入浏览器供你预览确认）→ **经你明确确认后** `press_sync_studio_draft` 一键把封面、卡片、话题与合集填入所选平台草稿箱（也可额外安装 [`.agents/skills/content-publish/SKILL.md`](.agents/skills/content-publish/SKILL.md) 增强触发）。
+`press_status` & `press_list_options` → 按需 `press_read_skill` → 多平台改写 → `press_check_compliance` → `press_open_studio`（静默推入浏览器供你预览确认）→ **经你明确确认后** `press_sync_studio_draft` 一键把封面、卡片、话题与合集填入所选平台草稿箱（也可额外安装 [`.agents/skills/agentpress/SKILL.md`](.agents/skills/agentpress/SKILL.md) 增强触发）。
 
 ### 模式二：纯浏览器零环境独立模式（适合非开发者 / 网页大模型）
 
@@ -187,10 +187,9 @@ AgentPress 底层采用模块化注册架构，**不将平台数量写死**。�
 
 ```text
 AgentPress/
-├── AGENTS.md                            # AI 常驻规则：安全边界、多平台红线与开发约定
-├── .agents/skills/content-publish/      # AI Agent 完整执行 Skill（Codex/Gemini/WorkBuddy/Antigravity/Cursor 通用）
-│   ├── SKILL.md                         # 两种模式用法、11 个 MCP 工具、5 步执行 SOP 与平台扩展指南
-│   └── references/cards-schema.md       # 一源多端 JSON 协议与 6 种 3:4 卡片版式速查
+├── AGENTS.md                            # 仓库开发协作规则：安全边界、新平台扩展与测试打包约定
+├── .agents/skills/agentpress/
+│   └── SKILL.md                         # 可选极简客户端触发 Skill（~50 行薄壳，搭配 MCP 内置 press_read_skill 使用）
 ├── prompts/
 │   └── multi-platform-adapt.md          # 独立可复制的多平台适配提示词模板（与 Studio 内置一致）
 ├── extension/                           # Chrome MV3 扩展（零外部框架依赖，加载即用）

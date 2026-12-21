@@ -100,7 +100,7 @@ AgentPress 提供两种开箱即用的运行方式，均 **无需安装 Python�
 - **1:1 终审台双向联动与一键同步**：`press_open_studio` / `press_get_studio_draft` / **`press_sync_studio_draft`**（作者确认后直接以浏览器原生 Canvas 导出高清封面与 3:4 卡片并填入所选平台草稿箱，无需先在磁盘生成 PNG）
 - **单平台仅草稿直调**：`wechat_save_draft` / `wechat_set_keyword_reply` / `wechat_open_editor` / `zhihu_save_draft`（最多 3 话题）/ `xhs_fill_note`（原生 `target=image` 多图填表，严格 `fill_only` 尊重页面 closed Shadow DOM，填完自动滚到底部由人亲手点击「暂存离开」或「发布」）
 
-可选增强：也可将仓库里的 [`.agents/skills/content-publish/SKILL.md`](../.agents/skills/content-publish/SKILL.md) 装到你的全局 skills 目录，进一步提高 Codex / Antigravity / Cursor 的流程触发稳定性。
+可选增强：也可将仓库里的单文件薄壳 [`.agents/skills/agentpress/SKILL.md`](../.agents/skills/agentpress/SKILL.md) 直接拷贝到你的全局 skills 目录，进一步提高 Codex / Antigravity / Cursor 的流程触发稳定性。
 
 ---
 
